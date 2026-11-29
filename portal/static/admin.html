@@ -4,14 +4,48 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
   <title>Управление заказами · returny</title><link rel="icon" href="/assets/returny.png">
   <link rel="stylesheet" href="/assets/style.css"><script type="module" src="/assets/admin.js"></script>
+  <style>.admin-tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--border,#ddd);padding-bottom:0}
+  .tab{background:none;border:none;border-bottom:2px solid transparent;padding:8px 16px;cursor:pointer;font:inherit;color:var(--muted,#666);transition:color .15s,border-color .15s}
+  .tab:hover{color:var(--fg,#111)}.tab.active{color:var(--fg,#111);border-bottom-color:var(--accent,#2563eb);font-weight:600}
+  .tariff-row{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--border,#ddd);border-radius:8px;margin-bottom:8px}
+  .tariff-row .info{flex:1}.tariff-row .info strong{display:block}.tariff-row .info small{color:var(--muted,#666)}
+  .tariff-row .actions{display:flex;gap:6px;align-items:center}
+  .account-row{padding:12px;border:1px solid var(--border,#ddd);border-radius:8px;margin-bottom:8px}
+  .account-row summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+  .account-row .meta{flex:1}.account-row .meta strong{display:block}.account-row .meta small{color:var(--muted,#666)}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600}
+  .badge.active{background:#d1fae5;color:#065f46}.badge.frozen{background:#fee2e2;color:#991b1b}.badge.unlimited{background:#dbeafe;color:#1e40af}
+  </style>
 </head>
 <body class="utility">
   <header class="utility-mast"><span class="wordmark"><img src="/assets/returny.png" width="30" height="30" alt="">returny</span><button id="logout" class="text-link" type="button" hidden>Выйти</button></header>
   <main class="admin-main">
     <div id="sign-in" class="single"><h1>Управление заказами</h1><form id="auth" class="panel stack"><label for="admin-key">Ключ администратора</label><input id="admin-key" type="password" required autocomplete="off" spellcheck="false"><button class="button dark" type="submit">Войти</button></form></div>
-    <section id="dashboard" hidden><div class="section-top"><h1>Заказы</h1><button id="refresh" type="button" class="button outline">Обновить</button></div>
-      <p id="count" class="muted" aria-live="polite"></p><div class="admin-list" id="list"></div>
-      <nav class="pager" aria-label="Страницы заказов"><button id="previous" class="button outline" type="button">Назад</button><button id="next" class="button outline" type="button">Дальше</button></nav>
+    <section id="dashboard" hidden>
+      <nav class="admin-tabs"><button class="tab active" data-tab="orders">Заказы</button><button class="tab" data-tab="tariffs">Тарифы</button><button class="tab" data-tab="accounts">Аккаунты</button></nav>
+      <div id="tab-orders"><div class="section-top"><h1>Заказы</h1><button id="refresh" type="button" class="button outline">Обновить</button></div>
+        <p id="count" class="muted" aria-live="polite"></p><div class="admin-list" id="list"></div>
+        <nav class="pager" aria-label="Страницы заказов"><button id="previous" class="button outline" type="button">Назад</button><button id="next" class="button outline" type="button">Дальше</button></nav>
+      </div>
+      <div id="tab-tariffs" hidden>
+        <div class="section-top"><h1>Тарифы</h1><button id="refresh-tariffs" type="button" class="button outline">Обновить</button></div>
+        <div class="admin-list" id="tariff-list"></div>
+        <details class="panel stack" style="margin-top:16px"><summary>Добавить тариф</summary>
+          <form id="add-tariff" class="stack">
+            <label>ID (латиница, цифры, дефис)</label><input id="new-tariff-id" placeholder="10-restores" required pattern="[a-z0-9-]{1,40}">
+            <label>Название</label><input id="new-tariff-name" required maxlength="100">
+            <label>Кредиты (-1 = безлимит)</label><input id="new-tariff-credits" type="number" min="-1" required>
+            <label>Цена (руб.)</label><input id="new-tariff-price" required pattern="[0-9]{1,7}(\.[0-9]{1,2})?">
+            <button class="button dark" type="submit">Создать</button>
+            <p id="tariff-add-notice" class="message" role="status"></p>
+          </form>
+        </details>
+      </div>
+      <div id="tab-accounts" hidden>
+        <div class="section-top"><h1>Аккаунты</h1><button id="refresh-accounts" type="button" class="button outline">Обновить</button></div>
+        <p id="account-count" class="muted" aria-live="polite"></p>
+        <div class="admin-list" id="account-list"></div>
+      </div>
     </section>
     <p id="notice" class="message" role="status"></p>
   </main>

@@ -11,12 +11,14 @@ from .config import LOOPBACK, STATIC, Settings
 from .orders import Store
 from .payments import Problem
 from .online import OnlineManager
+from .licensing import LicenseStore
 
 
 PAGES = {"/": "index.html", "/index.html": "index.html", "/mini": "mini.html",
          "/mini.html": "mini.html", "/order": "order.html", "/order.html": "order.html",
          "/admin": "admin.html", "/admin.html": "admin.html", "/help.html": "help.html",
-         "/iphone": "iphone.html", "/iphone.html": "iphone.html"}
+         "/iphone": "iphone.html", "/iphone.html": "iphone.html",
+         "/credits": "credits.html", "/credits.html": "credits.html"}
 
 
 def json_body(env):
@@ -57,6 +59,7 @@ class Application:
     def __init__(self, store):
         self.store = store
         self.online = OnlineManager(store.cfg.origin)
+        self.licensing = LicenseStore(store.cfg)
 
     def dispatch(self, env):
         host = env.get("HTTP_HOST", "").lower()
@@ -101,6 +104,62 @@ class Application:
                 return json_response(self.store.list_orders(args.get("offset", ["0"])[0]))
             if re.fullmatch(r"/api/admin/orders/[0-9a-f-]{36}", path) and method == "PATCH":
                 return json_response(self.store.manage(path.rsplit("/", 1)[1], json_body(env)))
+        # --- Licensing API ---
+        if path == "/api/license/register" and method == "POST":
+            data = json_body(env)
+            return json_response(self.licensing.register(
+                data.get("email", ""), data.get("fingerprint", ""), client))
+        if path == "/api/license/auth" and method == "POST":
+            data = json_body(env)
+            return json_response(self.licensing.auth(data.get("fingerprint", ""), client))
+        if path == "/api/license/balance" and method == "GET":
+            return json_response(self.licensing.balance(token, client))
+        if path == "/api/license/tariffs" and method == "GET":
+            return json_response(self.licensing.tariffs())
+        if path == "/api/license/purchase" and method == "POST":
+            data = json_body(env)
+            return json_response(self.licensing.purchase(
+                token, data.get("tariff_id", ""), data.get("email", ""), client))
+        if path == "/api/license/purchase/status" and method == "GET":
+            try:
+                args = parse_qs(env.get("QUERY_STRING", ""), max_num_fields=5)
+            except ValueError:
+                raise Problem(400, "Проверьте параметры.") from None
+            return json_response(self.licensing.purchase_status(
+                token, args.get("order", [""])[0]))
+        if path == "/api/license/spend" and method == "POST":
+            data = json_body(env)
+            return json_response(self.licensing.spend(
+                token, data.get("fingerprint", ""),
+                data.get("app_id", ""), data.get("app_name", ""), client))
+        if path == "/api/license/webhook" and method == "POST":
+            self.licensing.credit_webhook(json_body(env))
+            return json_response({"ok": True})
+        # --- Admin licensing ---
+        if path.startswith("/api/admin/license/"):
+            try:
+                self.store.admin(token)
+            except Problem:
+                self.store.limit("admin:" + client, 12)
+                raise
+            if path == "/api/admin/license/tariffs" and method == "GET":
+                return json_response(self.licensing.admin_tariffs())
+            if path == "/api/admin/license/tariffs" and method == "POST":
+                return json_response(self.licensing.admin_create_tariff(json_body(env)))
+            if re.fullmatch(r"/api/admin/license/tariffs/[a-z0-9-]{1,40}", path) and method == "PATCH":
+                return json_response(self.licensing.admin_update_tariff(
+                    path.rsplit("/", 1)[1], json_body(env)))
+            if path == "/api/admin/license/accounts" and method == "GET":
+                try:
+                    args = parse_qs(env.get("QUERY_STRING", ""), max_num_fields=5)
+                except ValueError:
+                    raise Problem(400, "Проверьте параметры.") from None
+                return json_response(self.licensing.admin_accounts(
+                    args.get("offset", ["0"])[0]))
+            if re.fullmatch(r"/api/admin/license/accounts/[0-9a-f-]{36}", path) and method == "PATCH":
+                return json_response(self.licensing.admin_update_account(
+                    path.rsplit("/", 1)[1], json_body(env)))
+        # --- Online (phone) flow ---
         if path == "/api/online/session" and method == "POST":
             json_body(env)
             return json_response(self.online.create_session(client))

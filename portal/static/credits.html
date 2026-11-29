@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>returny — Кредиты</title>
+<style>
+:root {
+  --bg: #fafafa; --fg: #1a1a1a; --card: #fff; --border: #e0e0e0;
+  --primary: #2563eb; --primary-hover: #1d4ed8; --muted: #6b7280;
+  --success: #059669; --danger: #dc2626;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111; --fg: #e5e5e5; --card: #1a1a1a; --border: #333;
+           --primary: #3b82f6; --primary-hover: #2563eb; --muted: #9ca3af; }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+       background: var(--bg); color: var(--fg); min-height: 100vh; padding: 20px 16px; }
+.container { max-width: 480px; margin: 0 auto; }
+h1 { font-size: 24px; margin-bottom: 8px; }
+.subtitle { color: var(--muted); margin-bottom: 24px; }
+.balance-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+                padding: 20px; margin-bottom: 24px; text-align: center; }
+.balance-number { font-size: 36px; font-weight: 700; }
+.balance-label { color: var(--muted); font-size: 14px; }
+.unlimited-badge { display: inline-block; background: var(--success); color: #fff; padding: 4px 12px;
+                   border-radius: 20px; font-size: 14px; font-weight: 600; }
+.tariffs { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+.tariff { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+          padding: 16px; cursor: pointer; transition: border-color 0.2s; display: flex;
+          justify-content: space-between; align-items: center; }
+.tariff:hover { border-color: var(--primary); }
+.tariff.selected { border-color: var(--primary); border-width: 2px; }
+.tariff-name { font-weight: 600; }
+.tariff-detail { color: var(--muted); font-size: 14px; }
+.tariff-price { font-size: 18px; font-weight: 700; color: var(--primary); white-space: nowrap; }
+.email-field { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px;
+               font-size: 16px; background: var(--card); color: var(--fg); margin-bottom: 16px; }
+.buy-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 16px;
+           font-weight: 600; cursor: pointer; background: var(--primary); color: #fff;
+           transition: background 0.2s; }
+.buy-btn:hover { background: var(--primary-hover); }
+.buy-btn:disabled { opacity: 0.5; cursor: default; }
+.error { color: var(--danger); font-size: 14px; margin-top: 8px; display: none; }
+.status { text-align: center; margin-top: 24px; }
+.status a { color: var(--primary); }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>returny</h1>
+  <p class="subtitle">Пополнение баланса</p>
+
+  <div class="balance-card" id="balanceCard">
+    <div id="balanceDisplay">
+      <div class="balance-number" id="balanceNum">—</div>
+      <div class="balance-label">кредитов</div>
+    </div>
+    <div id="unlimitedDisplay" class="hidden">
+      <span class="unlimited-badge">Безлимит</span>
+    </div>
+    <div class="balance-label" style="margin-top:8px" id="emailDisplay"></div>
+  </div>
+
+  <div id="tariffsSection">
+    <div class="tariffs" id="tariffsList"></div>
+    <input class="email-field" type="email" id="emailInput" placeholder="Email для чека" required>
+    <button class="buy-btn" id="buyBtn" disabled>Оплатить</button>
+    <div class="error" id="errorMsg"></div>
+  </div>
+
+  <div class="status" id="statusSection" class="hidden">
+    <p id="statusText"></p>
+  </div>
+</div>
+
+<script>
+(function() {
+  const params = new URLSearchParams(location.search);
+  const preselect = params.get('tariff');
+  const orderId = params.get('order');
+  let selectedTariff = preselect || null;
+  let token = null;
+
+  const $ = id => document.getElementById(id);
+
+  async function api(method, path, body) {
+    const opts = {method, headers: {'Accept': 'application/json'}};
+    if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+    if (body) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    }
+    const r = await fetch(path, opts);
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Ошибка ' + r.status);
+    return data;
+  }
+
+  function showError(msg) {
+    const el = $('errorMsg');
+    el.textContent = msg;
+    el.style.display = msg ? 'block' : 'none';
+  }
+
+  async function loadTariffs() {
+    try {
+      const tariffs = await api('GET', '/api/license/tariffs');
+      const list = $('tariffsList');
+      list.innerHTML = '';
+      tariffs.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'tariff' + (t.id === selectedTariff ? ' selected' : '');
+        const credits = t.credits === -1 ? 'Безлимит' : t.credits + ' восст.';
+        div.innerHTML = '<div><div class="tariff-name">' + t.name + '</div>' +
+          '<div class="tariff-detail">' + credits + '</div></div>' +
+          '<div class="tariff-price">' + t.price + ' ₽</div>';
+        div.onclick = () => {
+          document.querySelectorAll('.tariff').forEach(el => el.classList.remove('selected'));
+          div.classList.add('selected');
+          selectedTariff = t.id;
+          updateBuyBtn();
+        };
+        list.appendChild(div);
+      });
+      updateBuyBtn();
+    } catch (e) { showError(e.message); }
+  }
+
+  function updateBuyBtn() {
+    const email = $('emailInput').value.trim();
+    $('buyBtn').disabled = !selectedTariff || !email || !email.includes('@');
+  }
+
+  async function buy() {
+    showError('');
+    $('buyBtn').disabled = true;
+    $('buyBtn').textContent = 'Создаём платёж…';
+    try {
+      const result = await api('POST', '/api/license/purchase', {
+        tariff_id: selectedTariff,
+        email: $('emailInput').value.trim()
+      });
+      if (result.payment_url) {
+        location.href = result.payment_url;
+      } else if (result.status === 'succeeded') {
+        $('statusText').textContent = 'Кредиты зачислены!';
+        $('statusSection').classList.remove('hidden');
+        $('tariffsSection').classList.add('hidden');
+        loadBalance();
+      }
+    } catch (e) {
+      showError(e.message);
+      $('buyBtn').disabled = false;
+      $('buyBtn').textContent = 'Оплатить';
+    }
+  }
+
+  async function loadBalance() {
+    try {
+      const b = await api('GET', '/api/license/balance');
+      if (b.unlimited) {
+        $('balanceDisplay').classList.add('hidden');
+        $('unlimitedDisplay').classList.remove('hidden');
+      } else {
+        $('balanceNum').textContent = b.credits;
+      }
+      if (b.email) $('emailDisplay').textContent = b.email;
+    } catch (e) { /* not logged in, that's ok */ }
+  }
+
+  async function checkOrder() {
+    if (!orderId) return;
+    try {
+      const result = await api('GET', '/api/license/purchase/status?order=' + orderId);
+      if (result.status === 'succeeded') {
+        $('statusText').innerHTML = 'Оплата подтверждена! ' + result.credits +
+          (result.credits === -1 ? ' (безлимит)' : ' кредит(ов)') +
+          ' зачислено. Вернитесь в приложение returny.';
+        $('statusSection').classList.remove('hidden');
+        loadBalance();
+      } else if (result.status === 'pending') {
+        $('statusText').innerHTML = 'Ожидаем подтверждение оплаты… <a href="javascript:location.reload()">Обновить</a>';
+        $('statusSection').classList.remove('hidden');
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  $('emailInput').addEventListener('input', updateBuyBtn);
+  $('buyBtn').addEventListener('click', buy);
+
+  loadTariffs();
+  loadBalance();
+  checkOrder();
+})();
+</script>
+</body>
+</html>
