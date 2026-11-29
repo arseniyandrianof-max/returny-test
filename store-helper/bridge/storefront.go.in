@@ -1,0 +1,18 @@
+package appstore
+
+import storehttp "github.com/majd/ipatool/v2/pkg/http"
+
+// Use the same storefront mapping as Lookup with a separate, anonymous reader.
+func ReturnyStorefrontCountry(storefront string, read func(storehttp.Request) (storehttp.Result[[]byte], error)) (string, error) {
+	provider := appstore{storefrontClient: returnyPublicStorefrontReader{read: read}}
+	return provider.countryCodeFromStoreFront(storefront)
+}
+
+type returnyPublicStorefrontReader struct {
+	storehttp.Client[[]byte]
+	read func(storehttp.Request) (storehttp.Result[[]byte], error)
+}
+
+func (r returnyPublicStorefrontReader) Send(req storehttp.Request) (storehttp.Result[[]byte], error) {
+	return r.read(req)
+}

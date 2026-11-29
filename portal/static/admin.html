@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+  <title>Управление заказами · returny</title><link rel="icon" href="/assets/returny.png">
+  <link rel="stylesheet" href="/assets/style.css"><script type="module" src="/assets/admin.js"></script>
+</head>
+<body class="utility">
+  <header class="utility-mast"><span class="wordmark"><img src="/assets/returny.png" width="30" height="30" alt="">returny</span><button id="logout" class="text-link" type="button" hidden>Выйти</button></header>
+  <main class="admin-main">
+    <div id="sign-in" class="single"><h1>Управление заказами</h1><form id="auth" class="panel stack"><label for="admin-key">Ключ администратора</label><input id="admin-key" type="password" required autocomplete="off" spellcheck="false"><button class="button dark" type="submit">Войти</button></form></div>
+    <section id="dashboard" hidden><div class="section-top"><h1>Заказы</h1><button id="refresh" type="button" class="button outline">Обновить</button></div>
+      <p id="count" class="muted" aria-live="polite"></p><div class="admin-list" id="list"></div>
+      <nav class="pager" aria-label="Страницы заказов"><button id="previous" class="button outline" type="button">Назад</button><button id="next" class="button outline" type="button">Дальше</button></nav>
+    </section>
+    <p id="notice" class="message" role="status"></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+package appstore
+
+import (
+	"context"
+
+	"github.com/majd/ipatool/v2/internal/sap/unicorn"
+)
+
+func ReturnyCacheNative(ctx context.Context) error {
+	return unicorn.ReturnyCacheNative(ctx)
+}
+
+func ReturnyCheckNative(ctx context.Context) error {
+	engine, err := unicorn.New(ctx)
+	if err != nil {
+		return err
+	}
+	return engine.Close()
+}

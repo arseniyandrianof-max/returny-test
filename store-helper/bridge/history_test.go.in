@@ -1,0 +1,80 @@
+package appstore
+
+import (
+	"context"
+	"encoding/binary"
+	"net/http"
+	"testing"
+
+	storehttp "github.com/majd/ipatool/v2/pkg/http"
+	"github.com/majd/ipatool/v2/pkg/util/machine"
+)
+
+// All clients and the signer are in-memory fixtures. No socket or live Apple
+// session participates in the test of the real OwnedApps parser and paging.
+type historyReplies[T any] struct {
+	storehttp.Client[T]
+	data []T
+	contexts []context.Context
+}
+
+func (r *historyReplies[T]) Send(req storehttp.Request) (storehttp.Result[T], error) {
+	r.contexts = append(r.contexts, req.Context)
+	value := r.data[0]
+	r.data = r.data[1:]
+	return storehttp.Result[T]{StatusCode: http.StatusOK, Data: value}, nil
+}
+
+type historyTestMachine struct{ machine.Machine }
+
+func (historyTestMachine) MacAddress() (string, error) { return "02:00:00:00:00:01", nil }
+
+type historyTestSigner struct{ ActionSigner }
+
+func (historyTestSigner) Close() error { return nil }
+
+func TestReturnyHistoryIncludesRowsBeyondUpstreamPageLimit(t *testing.T) {
+	tag := func(name string, value []byte) []byte {
+		header := binary.BigEndian.AppendUint32([]byte(name), uint32(len(value)))
+		return append(header, value...)
+	}
+	number := func(name string, value uint32) []byte {
+		return tag(name, binary.BigEndian.AppendUint32(nil, value))
+	}
+	login, update := number("mlid", 1), number("musr", 1)
+	var items []byte
+	for i := 1; i <= 231; i++ {
+		items = append(items, tag("mlit", number("aeSI", uint32(i)))...)
+	}
+	for _, all := range []bool{false, true} {
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		replies := &historyReplies[[]byte]{data: [][]byte{login, update, items, login, update, items}}
+		provider := appstore{
+			machine: historyTestMachine{}, ownedAppsClient: replies,
+			bagClient: &historyReplies[bagResult]{data: []bagResult{{URLBag: urlBag{
+				AuthEndpoint:         "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/authenticate",
+				SAPSetupEndpoint:     "https://fpinit.example.com/v1/signSapSetup/legacy",
+				SAPSetupCertEndpoint: "https://static.example.com/sap/setupCert.plist", SAPVersion: "200",
+			}}}},
+			actionSignerFactory: func(SAPConfig, []byte) (ActionSigner, error) { return historyTestSigner{}, nil },
+		}
+		got, err := provider.OwnedApps(OwnedAppsInput{Limit: 100, ReturnyAll: all, ReturnyContext: ctx})
+		want := 100
+		if all {
+			want = 231
+		}
+		if err != nil || got.TotalCount != 231 || len(got.Results) != want || len(replies.data) != 0 {
+			t.Fatalf("ReturnyAll=%t, count=%d/%d, err=%v", all, len(got.Results), got.TotalCount, err)
+		}
+		if got.Results[want-1].ID != int64(want) || got.Results[0].Platforms[0] != PlatformUnknown {
+			t.Fatal("legacy history rows were lost")
+		}
+		bag := provider.bagClient.(*historyReplies[bagResult])
+		for _, requestCtx := range append(bag.contexts, replies.contexts...) {
+			if requestCtx != ctx {
+				t.Fatal("history request ignored the deadline of the operation")
+			}
+		}
+	}
+}

@@ -1,0 +1,37 @@
+package unicorn
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+// A packaged helper lives in Contents/Frameworks/bin. Only load the library
+// sealed within that bundle. A standalone helper uses ipatool's verified cache.
+func returnyBundledLibrary() (string, error) {
+	executable, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	executable, err = filepath.EvalSymlinks(executable)
+	if err != nil {
+		return "", err
+	}
+	bin := filepath.Dir(executable)
+	frameworks := filepath.Dir(bin)
+	contents := filepath.Dir(frameworks)
+	if filepath.Base(bin) != "bin" || filepath.Base(frameworks) != "Frameworks" ||
+		filepath.Base(contents) != "Contents" || !strings.HasSuffix(filepath.Dir(contents), ".app") {
+		return "", nil
+	}
+	library := filepath.Join(frameworks, "libunicorn.2.dylib")
+	info, err := os.Lstat(library)
+	if err != nil {
+		return "", err
+	}
+	if !info.Mode().IsRegular() {
+		return "", fmt.Errorf("invalid bundled Unicorn library")
+	}
+	return library, nil
+}

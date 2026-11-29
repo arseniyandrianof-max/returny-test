@@ -1,0 +1,36 @@
+package emulator
+
+import (
+	"net/url"
+	"testing"
+)
+
+// performHTTP checks allowedURL for the request and for each redirect
+// destination, including individual range and retry requests.
+func TestReturnyTransferURLs(t *testing.T) {
+	origin, err := url.Parse("https://cdn.example.invalid/app.ipa")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, location string
+		want           bool
+	}{
+		{"initial HTTP", "http://cdn.example.invalid/app.ipa", false},
+		{"initial HTTPS", origin.String(), true},
+		{"redirect to another HTTPS CDN", "https://assets.example.invalid/app.ipa", true},
+		{"relative HTTPS redirect", "/signed/app.ipa?ticket=fixture", true},
+		{"redirect to HTTP", "http://assets.example.invalid/app.ipa", false},
+		{"URL with user information", "https://user@cdn.example.invalid/app.ipa", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			destination, err := origin.Parse(tc.location)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := allowedURL(destination, false); got != tc.want {
+				t.Errorf("transfer URL allowed = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}

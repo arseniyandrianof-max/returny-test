@@ -1,0 +1,34 @@
+package appstore
+
+import (
+	"context"
+
+	storehttp "github.com/majd/ipatool/v2/pkg/http"
+)
+
+// The library fetch crosses multiple hosts and two storefront views. They
+// share one deadline so the desktop can retry history in the same session.
+type returnyHistoryRequests[T any] struct {
+	storehttp.Client[T]
+	ctx context.Context
+}
+
+func (r returnyHistoryRequests[T]) Send(req storehttp.Request) (storehttp.Result[T], error) {
+	req.Context = r.ctx
+	return r.Client.Send(req)
+}
+
+func (t *appstore) returnyHistoryClient(ctx context.Context) *appstore {
+	signer := t.actionSignerFactory
+	if t.authBackend != nil {
+		signer = frameworkActionSignerFactoryContext(ctx, t.authBackend.Client("sap"))
+	}
+	// Keep the session's clients and cookie jar. Only this read operation
+	// receives the deadline; no account state or mutex is copied or mutated.
+	return &appstore{
+		machine:             t.machine,
+		bagClient:           returnyHistoryRequests[bagResult]{t.bagClient, ctx},
+		ownedAppsClient:     returnyHistoryRequests[[]byte]{t.ownedAppsClient, ctx},
+		actionSignerFactory: signer,
+	}
+}

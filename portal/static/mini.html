@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f9f8f5"><meta name="referrer" content="no-referrer">
+  <title>Примеры удалённых выпусков · returny</title><link rel="icon" href="/assets/returny.png">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="module" src="/assets/mini.js"></script>
+</head>
+<body class="utility mini">
+  <header class="utility-mast"><span class="wordmark"><img src="/assets/returny.png" width="30" height="30" alt="">returny</span></header>
+  <main class="mini-main">
+    <nav class="tabs" aria-label="Разделы мини-приложения"><button type="button" data-tab="catalog" aria-pressed="true">Каталог</button><button type="button" data-tab="guide" aria-pressed="false">Инструкция</button><button type="button" data-tab="status" aria-pressed="false">Заказ</button></nav>
+    <section id="catalog-section"><h1>Примеры удалённых выпусков</h1><p id="catalog-snapshot"></p><p>После входа в returny вы сможете проверить свой регион и узнать, выдаёт ли Apple ранее полученный выпуск вашему аккаунту.</p>
+      <label for="search" class="sr-only">Поиск по названию или ID</label><input type="search" id="search" placeholder="Название или App Store ID" autocomplete="off">
+      <div id="results" class="result-list" aria-label="Результаты поиска"></div><p class="message" id="catalog-message" role="status"></p>
+    </section>
+    <section id="guide-section" hidden><h1>Установка на iPhone</h1><p>Понадобятся компьютер, USB-кабель с передачей данных и доступ к аккаунту покупок.</p>
+      <ul><li><a class="text-link" href="/help.html#windows">Инструкция для Windows</a></li><li><a class="text-link" href="/help.html#macos">Инструкция для Mac</a></li></ul>
+    </section>
+    <section id="status-section" hidden><h1>Статус заказа</h1><p>Введите код, который вы сохранили при оформлении.</p>
+      <form id="status-form" class="stack"><label for="status-code">Код заказа</label><input id="status-code" type="password" required autocomplete="off" maxlength="80" spellcheck="false"><button class="button primary" type="submit">Проверить</button></form>
+      <div id="mini-order" class="order-result" hidden><h2 id="mini-state"></h2><p id="mini-summary"></p></div><p id="order-message" role="status" class="message"></p>
+    </section>
+  </main>
+</body>
+</html>

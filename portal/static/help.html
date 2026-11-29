@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Как установить приложение на iPhone · returny</title>
+  <style>
+    :root { color-scheme: light; font: 100%/1.55 system-ui, sans-serif; color: #211f28; background: #f9f8f5; }
+    body { margin: 0; }
+    header, main { max-width: 66ch; margin: auto; padding-inline: 20px; }
+    header { padding-block: 18px; font-size: 1.5rem; font-weight: 750; letter-spacing: -.06em; }
+    main { padding-bottom: 48px; }
+    h1, h2, h3 { line-height: 1.15; letter-spacing: -.035em; }
+    h1 { margin: 12px 0 20px; font-size: clamp(2rem, 5vw, 3rem); }
+    h2 { margin: 0; font-size: 1.55rem; }
+    h3 { margin: 22px 0 6px; font-size: 1.1rem; }
+    section { margin-top: 32px; padding-top: 22px; border-top: 1px solid #dcd9d9; scroll-margin-top: 12px; }
+    ol { padding-left: 1.5em; margin-block: 12px; }
+    li { padding-left: .25em; margin-bottom: 10px; }
+    p { margin: 8px 0; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+    a { color: #5430aa; text-underline-offset: .16em; }
+    :focus-visible { outline: 3px solid #764ff5; outline-offset: 3px; }
+    .skip:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">К инструкции</a>
+  <header>returny</header>
+  <main id="main">
+    <h1>Как установить приложение на iPhone</h1>
+    <nav aria-label="Разделы инструкции">
+      <a href="#windows">Windows</a>
+      <a href="#macos">Mac</a>
+      <a href="#install">Вход и установка</a>
+    </nav>
+    <section id="windows" aria-labelledby="windows-title">
+      <h2 id="windows-title">Windows</h2>
+      <h3>Первое подключение</h3>
+      <ol>
+        <li>Подключите iPhone к компьютеру USB-кабелем для передачи данных и разблокируйте телефон.</li>
+        <li>Откройте <strong>«Устройства Apple»</strong> через меню «Пуск». Если приложения ещё нет, установите его из <a href="https://apps.microsoft.com/detail/9np83lwlpz9k">Microsoft Store</a> и откройте.</li>
+        <li>Выберите iPhone в боковом меню «Устройств Apple». Если в окне есть кнопка <strong>«Подключить»</strong> или <strong>«Доверять»</strong>, нажмите её. На iPhone подтвердите «Доверять этому компьютеру?» и введите код разблокировки телефона, если он запрошен.</li>
+        <li>Распакуйте ZIP с returny целиком и запустите <code>returny.cmd</code>. Нажмите <strong>«Проверить USB»</strong>. Когда returny покажет имя iPhone и подтвердит доверие, перейдите к <a href="#install">входу и установке</a>.</li>
+      </ol>
+      <h3>Повторное подключение</h3>
+      <p>Разблокируйте iPhone и снова подключите его к тому же компьютеру. На экране входа returny нажмите «Проверить USB», на экране установки — «Обновить». Если телефон появился, продолжайте с текущего шага. Открывать «Устройства Apple» повторно понадобится, только если компьютер снова попросит подтвердить доверие или returny не увидит iPhone.</p>
+    </section>
+    <section id="macos" aria-labelledby="macos-title">
+      <h2 id="macos-title">Mac</h2>
+      <h3>Первое подключение</h3>
+      <ol>
+        <li>Узнайте тип чипа в меню Apple → «Об этом Mac» и скачайте DMG для Apple Silicon (M-серия) или Intel. Откройте образ и перетащите returny в «Программы».</li>
+        <li>Подключите iPhone к Mac кабелем для передачи данных и разблокируйте его. Если macOS спросит, разрешить ли подключение аксессуара, нажмите «Разрешить».</li>
+        <li>Откройте Finder и выберите iPhone в боковом меню. Нажмите «Доверять», если кнопка появилась. Подтвердите доверие на iPhone и введите код разблокировки телефона, если он запрошен.</li>
+        <li>Откройте returny из «Программ» и нажмите <strong>«Проверить USB»</strong>. Когда появится iPhone, перейдите к <a href="#install">входу и установке</a>.</li>
+      </ol>
+      <h3>Повторное подключение</h3>
+      <p>Подключите разблокированный iPhone к тому же Mac. В returny нажмите «Проверить USB» на экране входа или «Обновить» на экране установки. Если iPhone появился, можно продолжать без Finder.</p>
+    </section>
+    <section id="install" aria-labelledby="install-title">
+      <h2 id="install-title">Вход и установка</h2>
+      <p>Сначала откройте свои покупки в App Store на iPhone. Если рядом с приложением есть значок облака, нажмите его. Для восстановления через returny потребуется аккаунт, с которого вы уже скачивали исчезнувшее приложение.</p>
+      <ol>
+        <li>На iPhone откройте «Настройки» → ваше имя → «Контент и покупки». Войдите в returny с тем же Apple Account, с которого скачивали приложение.</li>
+        <li>Если Apple запросит подтверждение входа, нажмите «Разрешить» на доверенном устройстве. Когда получите шестизначный код, выберите в returny «У меня есть код» и введите его. Если кода нет и вы хотите проверить логин и пароль, выберите «Исправить данные». Переподключение кабеля само по себе не вызывает запрос кода. При следующем входе Apple может запросить код снова.</li>
+        <li>В returny откройте «Каталог» или «Из моих покупок». Если знаете ссылку или номер выпуска, выберите «По ID». Когда Apple разрешит повторную загрузку, нажмите «Загрузить». На экране установки выберите свой iPhone и нажмите «Подключиться к iPhone». Подтвердите аккаунт покупок и нажмите «Установить».</li>
+        <li>Дождитесь сообщения об установке и откройте приложение на iPhone.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="missing-title">
+      <h2 id="missing-title">Если iPhone не появился</h2>
+      <p>Оставьте телефон разблокированным, попробуйте другой USB-порт или кабель с передачей данных. Когда iPhone появится в «Устройствах Apple» или Finder, вернитесь в returny и повторите проверку.</p>
+      <p><a href="https://support.apple.com/ru-ru/108643">Компьютер не распознаёт iPhone</a> · <a href="https://support.apple.com/ru-ru/109054">Как подтвердить доверие</a></p>
+    </section>
+  </main>
+</body>
+</html>

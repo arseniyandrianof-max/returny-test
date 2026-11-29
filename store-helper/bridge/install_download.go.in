@@ -1,0 +1,112 @@
+package appstore
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"net"
+	"net/http"
+	"runtime"
+	"syscall"
+	"time"
+
+	apphttp "github.com/majd/ipatool/v2/pkg/http"
+	"github.com/schollz/progressbar/v3"
+)
+
+// ReturnyTransferError marks a failure after a download URL has been issued.
+type ReturnyTransferError struct{ Err error }
+
+func (e *ReturnyTransferError) Error() string { return e.Err.Error() }
+func (e *ReturnyTransferError) Unwrap() error { return e.Err }
+
+func (t *appstore) returnyDownloadFile(ctx context.Context, src, dst string, progress *progressbar.ProgressBar) error {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	// Limit silence on each package GET independently. A stalled range must
+	// release its peers so the existing, validator-checked fallback can run.
+	transfer := &appstore{os: t.os, httpClient: idleTransferClient{t.httpClient, 45 * time.Second}}
+	err := transfer.downloadFile(ctx, src, dst, progress)
+	if err == nil {
+		return nil
+	}
+	if ctx.Err() == nil && retryReturnyTransfer(err) {
+		// This file lives inside returny's fresh private staging directory.
+		// A different response can replace the original on the CDN: start
+		// the second GET from byte zero rather than combining responses.
+		if removeErr := t.os.Remove(dst); removeErr != nil && !errors.Is(removeErr, fs.ErrNotExist) {
+			return fmt.Errorf("remove partial transfer: %w", removeErr)
+		}
+		err = transfer.downloadFileAttempt(ctx, src, dst, progress, false, "")
+		if err == nil {
+			return nil
+		}
+	}
+	return &ReturnyTransferError{Err: err}
+}
+
+type idleTransferClient struct {
+	apphttp.Client[any]
+	idle time.Duration
+}
+
+func (client idleTransferClient) Do(req *http.Request) (*http.Response, error) {
+	ctx, cancel := context.WithCancelCause(req.Context())
+	timer := time.AfterFunc(client.idle, func() { cancel(context.DeadlineExceeded) })
+	response, err := client.Client.Do(req.WithContext(ctx))
+	if err != nil {
+		timer.Stop()
+		if cause := context.Cause(ctx); cause != nil {
+			err = cause
+		}
+		cancel(nil)
+		return nil, err
+	}
+	timer.Reset(client.idle)
+	response.Body = &idleTransferBody{ReadCloser: response.Body, ctx: ctx, cancel: cancel, timer: timer, idle: client.idle}
+	return response, nil
+}
+
+type idleTransferBody struct {
+	io.ReadCloser
+	ctx    context.Context
+	cancel context.CancelCauseFunc
+	timer  *time.Timer
+	idle   time.Duration
+}
+
+func (b *idleTransferBody) Read(p []byte) (int, error) {
+	n, err := b.ReadCloser.Read(p)
+	if cause := context.Cause(b.ctx); cause != nil {
+		return n, cause
+	}
+	if n > 0 {
+		b.timer.Reset(b.idle)
+	}
+	return n, err
+}
+
+func (b *idleTransferBody) Close() error {
+	b.timer.Stop()
+	b.cancel(nil)
+	return b.ReadCloser.Close()
+}
+
+func retryReturnyTransfer(err error) bool {
+	var disk *fs.PathError
+	var parallel *parallelDownloadError
+	// The parallel downloader already tried its own single-stream fallback.
+	if errors.As(err, &disk) || errors.As(err, &parallel) || errors.Is(err, context.Canceled) {
+		return false
+	}
+	var network net.Error
+	// Winsock uses WSAECONNRESET (10054), distinct from Go's synthetic
+	// POSIX ECONNRESET on Windows. Match only that reset for this retry.
+	const winsockReset = syscall.Errno(10054)
+	return errors.As(err, &network) && network.Timeout() ||
+		errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) ||
+		errors.Is(err, syscall.ECONNRESET) || runtime.GOOS == "windows" && errors.Is(err, winsockReset)
+}

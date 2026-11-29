@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f8f5">
+  <meta name="description" content="Восстановите на iPhone ранее полученное приложение, которое исчезло из App Store вашего региона, с помощью returny для Windows и Mac.">
+  <title>returny — вернуть приложения на iPhone</title>
+  <link rel="icon" href="/assets/returny.png">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="module" src="/assets/landing.js"></script>
+</head>
+<body class="landing">
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="mast wrap">
+    <a class="wordmark" href="/" aria-label="returny, главная"><img src="/assets/returny.png" alt="" width="34" height="34">returny</a>
+    <nav aria-label="Навигация"><a class="wide-link" href="#catalog">Приложения</a><a class="wide-link" href="#how">Как установить</a><a class="order-link" href="/order">Мой заказ</a></nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap">
+      <div class="intro">
+        <h1>Верните свои приложения <span>на iPhone.</span></h1>
+        <p>Восстановите на этом или новом iPhone приложение, которое вы уже скачивали и которое исчезло из вашего App Store. Понадобятся компьютер и USB-кабель.</p>
+        <a class="button dark" href="#download">Получить returny</a>
+        <small>Для Windows и macOS</small>
+      </div>
+      <div class="still"><img class="still-photo" src="/assets/usb-studio.jpg" width="1280" height="960" alt="iPhone с подключённым USB-кабелем"></div>
+    </section>
+    <section class="catalog-band" id="catalog">
+      <div class="wrap">
+        <div class="section-top"><h2>Примеры удалённых выпусков</h2><a class="text-link" href="/mini">Посмотреть выпуски</a></div>
+        <p class="lede">У этих сервисов были выпуски, исчезнувшие из российского App Store. После входа returny проверит магазин вашего региона и право на повторную загрузку.</p>
+        <div id="featured" class="featured" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="how wrap" id="how">
+      <h2>От компьютера <br>до iPhone</h2>
+      <ol class="instructions">
+        <li><div><h3>Подключите iPhone по USB</h3><p>При первом подключении откройте «Устройства Apple» на Windows или Finder на Mac и подтвердите доверие. В returny нажмите «Проверить USB».</p><a class="text-link" href="/help.html">Пошаговая инструкция для Windows и Mac</a></div></li>
+        <li><div><h3>Войдите и выберите приложение</h3><p>Используйте аккаунт из раздела «Контент и покупки» на iPhone. Найдите исчезнувший выпуск в returny и проверьте, доступна ли загрузка.</p></div></li>
+        <li><div><h3>Установите приложение</h3><p>Выберите свой iPhone, нажмите «Подключиться к iPhone» и подтвердите аккаунт покупок. Нажмите «Установить», дождитесь окончания и откройте приложение на телефоне.</p></div></li>
+      </ol>
+    </section>
+    <section class="checkout wrap" id="download">
+      <div class="checkout-copy"><h2>Получить <br>returny</h2><p>Выберите компьютер, с которого будете устанавливать приложения.</p>
+        <p class="aside">Доступность нужного выпуска определяет Apple. Старая версия может требовать обновления у издателя.</p>
+      </div>
+      <div class="checkout-form panel">
+        <form id="checkout-form">
+          <label for="platform">Версия для компьютера</label>
+          <select id="platform" required disabled><option>Загружаем версии…</option></select>
+          <div id="email-field" hidden><label for="email">Почта для чека</label><input type="email" id="email" autocomplete="email" maxlength="254"></div>
+          <div class="price-line"><span>Доступ к загрузке returny</span><strong id="price">—</strong></div>
+          <p class="muted fine" id="mode"></p>
+          <button class="button primary full" id="create" type="submit" disabled>Оформить заказ</button>
+        </form>
+        <div id="created" hidden>
+          <h3>Сохраните код заказа</h3>
+          <p>Он откроет загрузку после оплаты, в том числе на другом компьютере.</p>
+          <div class="copy-field"><code id="created-code"></code><button id="copy-code" type="button" class="text-link">Скопировать</button></div>
+          <a id="pay-link" class="button primary full" href="/order">Открыть заказ</a>
+        </div>
+        <p id="checkout-message" class="message" role="status"></p>
+      </div>
+    </section>
+  </main>
+  <footer class="footer wrap"><a class="wordmark" href="/">returny</a><nav aria-label="Ссылки"><a href="/mini">Каталог</a><a href="/order">Мой заказ</a></nav></footer>
+  <nav id="legal-links" class="legal-links wrap" aria-label="Информация о продавце" hidden></nav>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+  <title>Мой заказ · returny</title><link rel="icon" href="/assets/returny.png">
+  <link rel="stylesheet" href="/assets/style.css"><script type="module" src="/assets/order.js"></script>
+</head>
+<body class="utility">
+  <header class="utility-mast"><a class="wordmark" href="/"><img src="/assets/returny.png" width="30" height="30" alt="">returny</a></header>
+  <main class="single">
+    <h1>Мой заказ</h1>
+    <section class="panel">
+      <form id="lookup" class="stack"><label for="order-code">Код заказа</label><input id="order-code" type="password" required autocomplete="off" spellcheck="false" maxlength="80" aria-describedby="code-help"><small id="code-help">Код был показан при оформлении заказа.</small><button class="button dark" type="submit">Открыть заказ</button></form>
+      <div id="result" hidden>
+        <h2 id="state"></h2><p id="summary" class="muted"></p>
+        <div class="copy-field"><code id="active-code"></code><button id="copy-code" type="button" class="text-link">Скопировать код</button></div>
+        <div id="pending" class="stack" hidden>
+          <p id="pending-info"></p>
+          <button class="button primary" id="demo-confirm" type="button" hidden>Подтвердить тестовую оплату</button>
+          <a class="button primary" id="provider" hidden>Перейти к оплате</a>
+          <button class="button outline" id="refresh" type="button">Проверить статус</button>
+        </div>
+        <form id="delivery" class="stack" hidden><label for="download-platform">Сборка для компьютера</label><select id="download-platform" required></select><button id="get-file" type="submit" class="button primary">Скачать returny</button></form>
+        <button id="paid-refresh" type="button" class="text-link switch" hidden>Обновить статус и версии</button>
+        <a href="/#download" class="text-link" id="again" hidden>Оформить новый заказ</a>
+        <button class="text-link switch" id="switch" type="button">Ввести другой код</button>
+      </div>
+      <p id="notice" class="message" role="status"></p>
+    </section>
+    <nav id="legal-links" class="legal-links" aria-label="Информация о продавце" hidden></nav>
+  </main>
+</body>
+</html>

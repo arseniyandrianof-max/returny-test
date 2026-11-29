@@ -1,0 +1,301 @@
+package appstore
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"testing/synctest"
+	"time"
+
+	apphttp "github.com/majd/ipatool/v2/pkg/http"
+	"github.com/majd/ipatool/v2/pkg/util/machine"
+	"github.com/majd/ipatool/v2/pkg/util/operatingsystem"
+)
+
+type testTransferExecutor struct {
+	apphttp.Executor
+	get func(*http.Request) (*http.Response, error)
+}
+
+func (e testTransferExecutor) Do(req *http.Request) (*http.Response, error) { return e.get(req) }
+
+type waitingBody struct{ ctx context.Context }
+
+func (b waitingBody) Read([]byte) (int, error) { <-b.ctx.Done(); return 0, b.ctx.Err() }
+func (b waitingBody) Close() error             { return nil }
+
+func TestReturnyTransferIdle(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		idle := time.Second
+		s := idleTransferClient{apphttp.NewClient[any](apphttp.Args{Executor: testTransferExecutor{get: func(req *http.Request) (*http.Response, error) {
+			var body io.ReadCloser = waitingBody{req.Context()}
+			if req.URL.Path == "/slow" {
+				body = io.NopCloser(strings.NewReader("abcd"))
+			}
+			return &http.Response{Body: body}, nil
+		}}}), idle}
+		for _, path := range []string{"/slow", "/idle", "/cancel"} {
+			ctx, cancel := context.WithCancel(context.Background())
+			req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "https://fixture.invalid"+path, nil)
+			res, err := s.Do(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			switch path {
+			case "/slow":
+				for _, want := range []byte("abcd") {
+					time.Sleep(3 * idle / 4)
+					var one [1]byte
+					if n, err := res.Body.Read(one[:]); n != 1 || err != nil || one[0] != want {
+						t.Fatalf("slow read: %d, %v", n, err)
+					}
+				}
+			case "/idle":
+				if _, err = io.ReadAll(res.Body); !errors.Is(err, context.DeadlineExceeded) {
+					t.Fatalf("idle read: %v", err)
+				}
+			case "/cancel":
+				cancel()
+				if _, err = io.ReadAll(res.Body); !errors.Is(err, context.Canceled) {
+					t.Fatalf("manual cancellation: %v", err)
+				}
+			}
+			res.Body.Close()
+			cancel()
+		}
+	})
+}
+
+func TestReturnyStalledRangesFallBack(t *testing.T) {
+	dest := filepath.Join(t.TempDir(), "download.tmp")
+	synctest.Test(t, func(t *testing.T) {
+		var fallbacks atomic.Int32
+		get := func(req *http.Request) (*http.Response, error) {
+			bounds := strings.TrimPrefix(req.Header.Get("Range"), "bytes=")
+			if bounds == "0-" && req.Header.Get("If-Range") == `"original"` {
+				fallbacks.Add(1)
+				return &http.Response{StatusCode: 200, ContentLength: 2, Header: make(http.Header), Body: io.NopCloser(strings.NewReader("ok"))}, nil
+			}
+			if bounds == "0-" {
+				bounds = fmt.Sprintf("0-%d", parallelDownloadThreshold-1)
+			}
+			headers := make(http.Header)
+			headers.Set("ETag", `"original"`)
+			headers.Set("Content-Range", fmt.Sprintf("bytes %s/%d", bounds, parallelDownloadThreshold))
+			return &http.Response{StatusCode: 206, ContentLength: -1, Header: headers, Body: waitingBody{req.Context()}}, nil
+		}
+		s := &appstore{os: operatingsystem.New(), httpClient: apphttp.NewClient[any](apphttp.Args{Executor: testTransferExecutor{get: get}})}
+		if err := s.returnyDownloadFile(context.Background(), "https://fixture.invalid/file", dest, nil); err != nil {
+			t.Fatal(err)
+		}
+		got, err := os.ReadFile(dest)
+		if err != nil || string(got) != "ok" || fallbacks.Load() != 1 {
+			t.Fatalf("fallback: %q %v count %d", got, err, fallbacks.Load())
+		}
+	})
+}
+
+// No sockets: every request must be a package GET starting at byte zero.
+type returnyTestCDN struct {
+	apphttp.Executor
+	t             *testing.T
+	data          []byte
+	calls         int
+	interruptions int
+}
+
+func (c *returnyTestCDN) Do(req *http.Request) (*http.Response, error) {
+	c.calls++
+	if req.URL.Path != "/fixture.ipa" || req.Method != http.MethodGet || req.Header.Get("Range") != "bytes=0-" {
+		c.t.Fatalf("unexpected request %s %s range %q", req.Method, req.URL.Path, req.Header.Get("Range"))
+	}
+	body := c.data
+	if c.calls <= c.interruptions {
+		// Different prefix makes unvalidated append/resume detectable.
+		body = bytes.Repeat([]byte{0xa5}, len(c.data)/2)
+	}
+	return &http.Response{StatusCode: http.StatusOK, ContentLength: int64(len(c.data)), Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(body))}, nil
+}
+
+type returnyTestMachine struct{ machine.Machine }
+
+func (returnyTestMachine) MacAddress() (string, error) { return "", nil }
+
+type returnyTestCommerce struct {
+	apphttp.Client[downloadResult]
+	calls int
+}
+
+func (c *returnyTestCommerce) Send(_ apphttp.Request) (apphttp.Result[downloadResult], error) {
+	c.calls++
+	return apphttp.Result[downloadResult]{StatusCode: 200, Data: downloadResult{Items: []downloadItemResult{{
+		URL: "https://fixture.invalid/fixture.ipa", ArtworkURL: "https://fixture.invalid/cover",
+		Metadata: map[string]interface{}{"itemId": 42, "softwareVersionBundleId": "org.example.test"}, Sinfs: []Sinf{{ID: 42}},
+	}}}}, nil
+}
+
+type offerReply struct {
+	apphttp.Client[downloadResult]
+	result apphttp.Result[downloadResult]
+}
+
+func (c offerReply) Send(apphttp.Request) (apphttp.Result[downloadResult], error) {
+	return c.result, nil
+}
+
+func TestReturnyProbeUsesOnlyAnAuthorizedMatchingOffer(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		change      func(*apphttp.Result[downloadResult])
+		wantErr     bool
+		wantVersion string
+	}{
+		{"current offer", nil, false, "16.7.1"},
+		{"missing version", func(r *apphttp.Result[downloadResult]) { delete(r.Data.Items[0].Metadata, "bundleShortVersionString") }, false, ""},
+		{"unsafe version", func(r *apphttp.Result[downloadResult]) {
+			r.Data.Items[0].Metadata["bundleShortVersionString"] = "https://fixture.invalid/private"
+		}, false, ""},
+		{"no license", func(r *apphttp.Result[downloadResult]) { r.Data.FailureType = FailureTypeLicenseNotFound }, true, ""},
+		{"expired", func(r *apphttp.Result[downloadResult]) { r.Data.FailureType = FailureTypePasswordTokenExpired }, true, ""},
+		{"wrong ID", func(r *apphttp.Result[downloadResult]) { r.Data.Items[0].Metadata["itemId"] = 41 }, true, ""},
+		{"no bundle", func(r *apphttp.Result[downloadResult]) { delete(r.Data.Items[0].Metadata, "softwareVersionBundleId") }, true, ""},
+		{"no URL", func(r *apphttp.Result[downloadResult]) { r.Data.Items[0].URL = "" }, true, ""},
+		{"insecure URL", func(r *apphttp.Result[downloadResult]) { r.Data.Items[0].URL = "http://fixture.invalid/archive" }, true, ""},
+		{"other platform", func(r *apphttp.Result[downloadResult]) { r.Data.Items[0].Metadata["software-platform"] = "tvos" }, true, ""},
+		{"Apple error", func(r *apphttp.Result[downloadResult]) { r.Data.CustomerMessage = "declined" }, true, ""},
+		{"rate limited", func(r *apphttp.Result[downloadResult]) { r.StatusCode = http.StatusTooManyRequests }, true, ""},
+		{"extra item", func(r *apphttp.Result[downloadResult]) { r.Data.Items = append(r.Data.Items, r.Data.Items[0]) }, true, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			result := apphttp.Result[downloadResult]{StatusCode: http.StatusOK, Data: downloadResult{Items: []downloadItemResult{{
+				URL:      "https://fixture.invalid/archive?token=private",
+				Metadata: map[string]interface{}{"itemId": 42, "softwareVersionBundleId": "example.fixture", "bundleShortVersionString": "16.7.1"},
+			}}}}
+			if tc.change != nil {
+				tc.change(&result)
+			}
+			// A GET, purchase or filesystem access would dereference a nil provider.
+			s := &appstore{machine: returnyTestMachine{}, downloadClient: offerReply{result: result}}
+			out, err := s.Download(DownloadInput{App: App{ID: 42}, Platform: PlatformIPhone, Context: context.Background(), ReturnyCheckOffer: true})
+			if (err != nil) != tc.wantErr || out.ReturnyVersion != tc.wantVersion || out.DestinationPath != "" || len(out.Sinfs) != 0 {
+				t.Fatalf("version %q, err %v", out.ReturnyVersion, err)
+			}
+			if tc.name == "rate limited" {
+				var status *apphttp.UnexpectedResponseError
+				if !errors.As(err, &status) || status.StatusCode != http.StatusTooManyRequests {
+					t.Fatal("lost rate-limit status")
+				}
+			}
+			if tc.name == "no license" && !errors.Is(err, ErrLicenseRequired) {
+				t.Fatal("lost license status")
+			}
+			if tc.name == "expired" && !errors.Is(err, ErrPasswordTokenExpired) {
+				t.Fatal("lost session status")
+			}
+		})
+	}
+}
+
+func returnyArchive(t *testing.T) []byte {
+	t.Helper()
+	var body bytes.Buffer
+	w := zip.NewWriter(&body)
+	f, err := w.Create("Payload/Test.app/Info.plist")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = io.WriteString(f, "<plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>org.example.test</string></dict></plist>"); err != nil {
+		t.Fatal(err)
+	}
+	if err = w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return body.Bytes()
+}
+
+func TestReturnyInstallOwnedDownload(t *testing.T) {
+	ctx := context.Background()
+	data := returnyArchive(t)
+	for _, n := range []int{0, 1, 2} {
+		t.Run([]string{"healthy", "recover", "bounded"}[n], func(t *testing.T) {
+			commerce := new(returnyTestCommerce)
+			t.Cleanup(func() {
+				if commerce.calls != 1 {
+					t.Errorf("expected one entitlement request, got %d", commerce.calls)
+				}
+			})
+			cdn := &returnyTestCDN{t: t, data: data, interruptions: n}
+			s := &appstore{machine: returnyTestMachine{}, downloadClient: commerce, os: operatingsystem.New(),
+				httpClient: apphttp.NewClient[any](apphttp.Args{Executor: cdn})}
+			dest := filepath.Join(t.TempDir(), "result.ipa")
+			out, err := s.Download(DownloadInput{App: App{ID: 42}, Platform: PlatformIPhone, OutputPath: dest, Context: ctx, ReturnyInstall: true, ReturnyCheckOffer: true})
+			if n == 2 {
+				if !errors.Is(err, io.ErrUnexpectedEOF) || cdn.calls != 2 {
+					t.Fatalf("error %v, got %d GETs", err, cdn.calls)
+				}
+				if _, statErr := os.Stat(dest); !os.IsNotExist(statErr) {
+					t.Fatalf("incomplete IPA published")
+				}
+				return
+			}
+			if err != nil || len(out.Sinfs) != 1 || out.Sinfs[0].ID != 42 || cdn.calls != n+1 {
+				t.Fatalf("error %v, got %d GETs", err, cdn.calls)
+			}
+			z, err := zip.OpenReader(dest)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer z.Close()
+			f, err := z.Open("Payload/Test.app/Info.plist")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer f.Close()
+			got, err := io.ReadAll(f)
+			if err != nil || !bytes.Contains(got, []byte("org.example.test")) {
+				t.Fatalf("incorrect package payload %q %v", got, err)
+			}
+		})
+	}
+}
+
+func TestReturnyInstallRecoveryKeepsExactArchive(t *testing.T) {
+	data := returnyArchive(t)
+	cdn := &returnyTestCDN{t: t, data: data, interruptions: 1}
+	s := &appstore{os: operatingsystem.New(), httpClient: apphttp.NewClient[any](apphttp.Args{Executor: cdn})}
+	dst := filepath.Join(t.TempDir(), "download.tmp")
+	if err := s.returnyDownloadFile(context.Background(), "https://fixture.invalid/fixture.ipa", dst, nil); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(dst)
+	if err != nil || !bytes.Equal(got, data) || cdn.calls != 2 {
+		t.Fatalf("retry changed transfer, read error %v; GETs %d", err, cdn.calls)
+	}
+}
+
+func TestReturnyInstallRetryEligibility(t *testing.T) {
+	for _, test := range []struct {
+		err   error
+		retry bool
+	}{
+		{syscall.Errno(10054), runtime.GOOS == "windows"},
+		{context.DeadlineExceeded, true}, {io.ErrUnexpectedEOF, true}, {io.EOF, true}, {syscall.ECONNRESET, true},
+		{context.Canceled, false}, {&os.PathError{Op: "write", Path: "fixture", Err: syscall.ENOSPC}, false},
+		{&parallelDownloadError{err: io.ErrUnexpectedEOF}, false}, {errors.New("unexpected HTTP status 403"), false},
+	} {
+		if got := retryReturnyTransfer(test.err); got != test.retry {
+			t.Fatalf("%T %v: retry=%t", test.err, test.err, got)
+		}
+	}
+}

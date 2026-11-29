@@ -1,0 +1,56 @@
+{
+  "checked_on": "29 ноября 2026 года",
+  "groups": [
+    {
+      "key": "sber",
+      "title": "Сбер",
+      "aliases": "Сбербанк Sber Sberbank Онлайн Online",
+      "releases": [
+        {
+          "id": "6473541769",
+          "title": "Учёт Онлайн",
+          "aliases": "Accounting Online"
+        },
+        {
+          "id": "492224193",
+          "title": "СберБанк Онлайн",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "alfa",
+      "title": "Альфа-Банк",
+      "aliases": "Альфа Банк Alfa Bank Alfabank",
+      "releases": [
+        {
+          "id": "6739035108",
+          "title": "Делим вместе",
+          "aliases": ""
+        },
+        {
+          "id": "353127685",
+          "title": "Альфа-Банк",
+          "aliases": "Альфа-Мобайл"
+        }
+      ]
+    },
+    {
+      "key": "tbank",
+      "title": "Т-Банк",
+      "aliases": "Т Банк Тинькофф T-Bank Tinkoff",
+      "releases": [
+        {
+          "id": "6743628763",
+          "title": "Freelance Case",
+          "aliases": "T Case"
+        },
+        {
+          "id": "455652438",
+          "title": "Тинькофф",
+          "aliases": "Tinkoff"
+        }
+      ]
+    }
+  ]
+}

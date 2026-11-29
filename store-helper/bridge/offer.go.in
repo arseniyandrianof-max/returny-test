@@ -1,0 +1,50 @@
+package appstore
+
+import (
+	"errors"
+	"net/http"
+	"net/url"
+	"regexp"
+	"strings"
+
+	storehttp "github.com/majd/ipatool/v2/pkg/http"
+)
+
+func returnyOfferStatus(res storehttp.Result[downloadResult]) error {
+	if res.StatusCode != http.StatusOK {
+		return &storehttp.UnexpectedResponseError{StatusCode: res.StatusCode}
+	}
+	if isUnavailableDownloadProductResponse(res) {
+		return ErrTemporarilyUnavailable
+	}
+	return nil
+}
+
+var returnyVersionPattern = regexp.MustCompile(`^[0-9]+(\.[0-9]+)*$`)
+
+// Download has already resolved this offer for the signed-in account and
+// applied its normal license and session checks. No CDN request is necessary.
+func returnyOffer(app App, res storehttp.Result[downloadResult], platform Platform) (DownloadOutput, error) {
+	if err := validateDownloadResponse(res, app, "", "offer"); err != nil {
+		return DownloadOutput{}, err
+	}
+	item := res.Data.Items[0]
+	src, err := url.Parse(item.URL)
+	if err != nil || src.Scheme != "https" || src.Hostname() == "" || src.User != nil {
+		return DownloadOutput{}, errors.New("offer is missing its package URL")
+	}
+	software := strings.ToLower(downloadMetadataString(item.Metadata, "software-platform"))
+	product := strings.ToLower(downloadMetadataString(item.Metadata, "product-type"))
+	if platform != PlatformIPhone || (software != "" && software != "ios" && software != "iphoneos") || hasMacDPInfo(item.Sinfs) {
+		return DownloadOutput{}, errors.New("offer is for a different platform")
+	}
+	switch product {
+	case "mac-os-app", "apple-tv-app", "tvos-app", "watchos-app", "visionos-app":
+		return DownloadOutput{}, errors.New("offer is for a different platform")
+	}
+	version := downloadMetadataString(item.Metadata, "bundleShortVersionString")
+	if len(version) > 64 || !returnyVersionPattern.MatchString(version) {
+		version = ""
+	}
+	return DownloadOutput{ReturnyVersion: version}, nil
+}

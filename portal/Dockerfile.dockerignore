@@ -1,0 +1,8 @@
+**
+!portal/
+!portal/__init__.py
+!portal/backend/
+!portal/backend/*.py
+!portal/static/
+!portal/static/**
+!portal/requirements-host.txt

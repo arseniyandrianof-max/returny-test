@@ -1,0 +1,10 @@
+package unicorn
+
+import "context"
+
+// ReturnyCacheNative uses the same version, artifact checks and destination as
+// New, without starting any machine code or opening the native library.
+func ReturnyCacheNative(ctx context.Context) error {
+	_, err := cachedRuntimePaths(ctx)
+	return err
+}

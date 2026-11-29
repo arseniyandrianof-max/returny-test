@@ -1,0 +1,33 @@
+<main class="single download-main" id="main">
+  <h1>Скачать returny</h1>
+  <div class="download-platforms">
+    <section class="panel stack" aria-labelledby="windows-heading">
+      <h2 id="windows-heading">Windows</h2>
+      <p class="muted">Версия ${version} · x64 · ZIP</p>
+      <a id="windows" class="button primary" rel="noreferrer" href="${windows_url}">Скачать для Windows</a>
+      <p>Распакуйте ZIP целиком и откройте <code>returny.cmd</code>. При первом подключении выберите iPhone в «Устройствах Apple» и подтвердите доверие.</p>
+      <a class="text-link" href="help.html#windows">Инструкция для Windows</a>
+      <details class="stage-digest"><summary>SHA-256 архива</summary><code>${digest}</code></details>
+    </section>
+    <section class="panel stack" aria-labelledby="mac-heading">
+      <h2 id="mac-heading">Mac</h2>
+      <p class="muted">Версия ${mac_version} · DMG</p>
+      <a id="mac-arm" class="button primary" rel="noreferrer" href="${mac_arm_url}">Скачать для Mac с чипом M-серии</a>
+      <a id="mac-intel" class="button outline" rel="noreferrer" href="${mac_intel_url}">Скачать для Mac с Intel</a>
+      <p>Посмотрите тип чипа в меню Apple → «Об этом Mac». Откройте DMG и перетащите returny в «Программы».</p>
+      <a class="text-link" href="help.html#macos">Инструкция для Mac</a>
+      <p class="fine muted">У тестовой сборки пока нет нотарификации Apple. <a rel="noreferrer" href="https://support.apple.com/ru-ru/102445">Что делать, если Mac заблокировал запуск</a>.</p>
+      <details class="stage-digest"><summary>SHA-256 образов</summary><dl>
+        <dt>Apple Silicon (M-серия)</dt><dd><code>${mac_arm_digest}</code></dd>
+        <dt>Intel</dt><dd><code>${mac_intel_digest}</code></dd>
+      </dl></details>
+    </section>
+  </div>
+  <section class="stage-guide stack" id="handoff" hidden><h2>Открыть на компьютере</h2>
+    <p>Перешлите себе ссылку на страницу загрузки.</p>
+    <label class="sr-only" for="share-link">Ссылка для компьютера</label><input id="share-link" readonly>
+    <button id="copy" class="button outline" type="button">Скопировать ссылку</button>
+    <p id="copied" role="status"></p>
+  </section>
+  <a class="text-link switch" href="mini.html">Вернуться в каталог</a>
+</main>

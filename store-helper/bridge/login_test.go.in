@@ -1,0 +1,36 @@
+package appstore
+
+import (
+	"errors"
+	"testing"
+
+	storehttp "github.com/majd/ipatool/v2/pkg/http"
+)
+
+func TestReturnyParsedLoginFailures(t *testing.T) {
+	rejected := loginResult{FailureType: FailureTypeInvalidCredentials}
+	ambiguous := loginResult{CustomerMessage: CustomerMessageBadLogin}
+	for _, tc := range []struct {
+		name      string
+		reply     loginResult
+		attempt   int
+		code      string
+		wantRetry bool
+		want      error
+	}{
+		{"first rejection retains Store retry", rejected, 1, "", true, nil},
+		{"final rejection", rejected, 2, "", false, ErrReturnyCredentialsRejected},
+		{"ambiguous without code", ambiguous, 1, "", false, ErrAuthCodeRequired},
+		{"ambiguous after code", ambiguous, 1, "012345", false, ErrReturnyUnverifiedCode},
+		{"final rejection after code", rejected, 2, "012345", false, ErrReturnyUnverifiedCode},
+		{"accepted directly", loginResult{PasswordToken: "fixture"}, 1, "", false, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			res := storehttp.Result[loginResult]{StatusCode: 200, Data: tc.reply}
+			retry, _, err := (&appstore{}).parseLoginResponse(&res, tc.attempt, tc.code, "")
+			if retry != tc.wantRetry || !errors.Is(err, tc.want) {
+				t.Fatalf("retry=%t err=%v", retry, err)
+			}
+		})
+	}
+}
