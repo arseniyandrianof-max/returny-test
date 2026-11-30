@@ -122,7 +122,7 @@ async function startProbe(group) {
         return;
       }
     } catch (err) {
-      if (err.message.includes('license') || err.message.includes('unavailable')) continue;
+      if (err.message.includes('не доступен') || err.message.includes('недоступен') || err.message.includes('license') || err.message.includes('unavailable')) continue;
       showFail(group.title, err.message);
       return;
     }
@@ -144,7 +144,7 @@ async function startDownload(group, release, version) {
   }, 1000);
 
   try {
-    const result = await api('/api/online/download', {id: release.id, title: group.title});
+    const result = await api('/api/online/download', {id: release.id, title: release.title});
     clearInterval(timer);
     $('dl-progress').style.width = '100%';
     $('dl-spinner').style.display = 'none';

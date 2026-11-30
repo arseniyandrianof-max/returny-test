@@ -51,7 +51,8 @@ def file_response(path, download=False):
     mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
     headers = [("Content-Length", str(length)), ("Content-Type", mime)]
     if download:
-        headers.append(("Content-Disposition", f'attachment; filename="{path.name}"'))
+        safe_name = path.name.encode("ascii", "replace").decode("ascii")
+        headers.append(("Content-Disposition", f"attachment; filename=\"" + safe_name + "\""))
     return 200, headers, FileWrapper(stream, 128 * 1024)
 
 

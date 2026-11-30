@@ -6,6 +6,7 @@ temporary directory and cleaned up on session end.
 """
 
 import json
+import sys
 import logging
 import os
 import secrets
@@ -45,6 +46,7 @@ ERROR_MESSAGES = {
     "prepare_timeout": "Apple не ответил. Повторите позже.",
     "auth_service": "Служба входа Apple временно недоступна.",
     "auth_response": "Apple отклонил вход. Проверьте данные.",
+    "auth": "Не удалось войти в Apple ID. Проверьте логин и пароль.",
     "storage": "Ошибка хранилища на сервере.",
     "package": "Не удалось подготовить пакет.",
     "download_transfer_timeout": "Загрузка прервалась. Повторите.",
@@ -104,7 +106,7 @@ class OnlineSession:
                 [binary],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
+                stderr=sys.stderr,
                 cwd=str(self.work_dir),
             )
         except FileNotFoundError:
@@ -137,6 +139,7 @@ class OnlineSession:
         reader.start()
         if not done.wait(timeout=timeout):
             raise Problem(504, "Операция не завершилась вовремя.")
+        print(f'RETURNY RAW: {result[0]}', file=sys.stderr, flush=True)
         return result[0]
 
     def touch(self):
@@ -184,6 +187,19 @@ class OnlineSession:
             self.ipa_path = Path(ipa_path)
             self.download_token = secrets.token_urlsafe(32)
             self.ipa_info = {"id": app_id, "title": title}
+            try:
+                import zipfile, plistlib
+                z = zipfile.ZipFile(ipa_path)
+                for name in z.namelist():
+                    if name.endswith('/Info.plist') and name.count('/') == 2:
+                        plist = plistlib.loads(z.read(name))
+                        self.ipa_info["bundle_id"] = plist.get("CFBundleIdentifier", "")
+                        self.ipa_info["version"] = plist.get("CFBundleShortVersionString", "1.0")
+                        self.ipa_info["display_name"] = plist.get("CFBundleDisplayName") or plist.get("CFBundleName") or title
+                        break
+                z.close()
+            except Exception:
+                pass
         return resp
 
     def close(self):
@@ -244,6 +260,7 @@ class OnlineManager:
         raise Problem(404, "Ссылка на загрузку истекла.")
 
     def _check_error(self, resp):
+        print(f'RETURNY CHECK: {resp}', file=sys.stderr, flush=True)
         err = resp.get("error")
         if err:
             msg = ERROR_MESSAGES.get(err, f"Ошибка: {err}")
@@ -312,18 +329,20 @@ class OnlineManager:
             raise Problem(404, "Файл не найден.")
         info = session.ipa_info or {}
         ipa_url = f"{self.origin}/api/online/ipa/{download_token}"
-        bundle_id = f"com.returny.restored.{info.get('id', 'app')}"
+        bundle_id = info.get("bundle_id") or f"com.returny.restored.{info.get('id', 'app')}"
+        print(f"MANIFEST: bundle_id={bundle_id} version={info.get('version','?')} title={info.get('display_name') or info.get('title','?')} ipa_url={ipa_url} ipa_size={session.ipa_path.stat().st_size if session.ipa_path.exists() else 'MISSING'}", flush=True)
         return MANIFEST_TEMPLATE.format(
             ipa_url=ipa_url,
             bundle_id=bundle_id,
             version=info.get("version", "1.0"),
-            title=info.get("title", "Приложение"),
+            title=info.get("display_name") or info.get("title", "Приложение"),
         )
 
     def ipa_file(self, download_token):
         session = self._get_session_by_download(download_token)
         if not session.ipa_path or not session.ipa_path.exists():
             raise Problem(404, "Файл не найден.")
+        print(f"IPA SERVE: path={session.ipa_path} size={session.ipa_path.stat().st_size}", flush=True)
         return session.ipa_path
 
     def close_session(self, token):

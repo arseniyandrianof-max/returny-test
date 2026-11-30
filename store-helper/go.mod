@@ -69,3 +69,5 @@ require (
 	google.golang.org/protobuf v1.36.11 // indirect
 	howett.net/plist v1.0.1 // indirect
 )
+
+replace github.com/majd/ipatool/v2 => /opt/ipatool-fork
