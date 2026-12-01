@@ -1,5 +1,5 @@
 {
-  "checked_on": "29 ноября 2026 года",
+  "checked_on": "1 декабря 2026 года",
   "groups": [
     {
       "key": "sber",
@@ -7,9 +7,44 @@
       "aliases": "Сбербанк Sber Sberbank Онлайн Online",
       "releases": [
         {
+          "id": "6769745089",
+          "title": "Семейный Онлайн",
+          "aliases": "Family Online"
+        },
+        {
+          "id": "6749261529",
+          "title": "Финансы Онлайн",
+          "aliases": "Finance Online Financе Online"
+        },
+        {
+          "id": "6742457200",
+          "title": "Активы Онлайн",
+          "aliases": "Assets Online"
+        },
+        {
+          "id": "6636482626",
+          "title": "Бюджет Онлайн",
+          "aliases": "Budget Online Бюджет Oнлайн"
+        },
+        {
+          "id": "6478108541",
+          "title": "Умный Онлайн",
+          "aliases": "Smart Online"
+        },
+        {
           "id": "6473541769",
           "title": "Учёт Онлайн",
           "aliases": "Accounting Online"
+        },
+        {
+          "id": "6443619924",
+          "title": "СБОЛ · октябрь 2022",
+          "aliases": "SBOL СБOЛ"
+        },
+        {
+          "id": "1631810724",
+          "title": "СБОЛ · август 2022",
+          "aliases": "SBOL"
         },
         {
           "id": "492224193",
@@ -19,10 +54,39 @@
       ]
     },
     {
+      "key": "max",
+      "title": "MAX",
+      "aliases": "Макс",
+      "releases": [
+        {
+          "id": "6739530834",
+          "title": "MAX",
+          "aliases": "Макс"
+        }
+      ]
+    },
+    {
+      "key": "vk",
+      "title": "ВКонтакте",
+      "aliases": "VK ВК VKontakte",
+      "releases": [
+        {
+          "id": "564177498",
+          "title": "ВКонтакте",
+          "aliases": "VK"
+        }
+      ]
+    },
+    {
       "key": "alfa",
       "title": "Альфа-Банк",
       "aliases": "Альфа Банк Alfa Bank Alfabank",
       "releases": [
+        {
+          "id": "6755534634",
+          "title": "Альфото",
+          "aliases": "Alfoto"
+        },
         {
           "id": "6739035108",
           "title": "Делим вместе",
@@ -41,14 +105,1672 @@
       "aliases": "Т Банк Тинькофф T-Bank Tinkoff",
       "releases": [
         {
+          "id": "6760469916",
+          "title": "Drive Transit",
+          "aliases": ""
+        },
+        {
+          "id": "6748913132",
+          "title": "EasyCatch Sounder",
+          "aliases": ""
+        },
+        {
           "id": "6743628763",
           "title": "Freelance Case",
           "aliases": "T Case"
         },
         {
+          "id": "6451046063",
+          "title": "DocStorage",
+          "aliases": ""
+        },
+        {
           "id": "455652438",
           "title": "Тинькофф",
           "aliases": "Tinkoff"
+        },
+        {
+          "id": "6475807912",
+          "title": "Т-Банк",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "sovcombank",
+      "title": "Совкомбанк",
+      "aliases": "Халва Sovcombank Halva",
+      "releases": [
+        {
+          "id": "1208055056",
+          "title": "Халва — Совкомбанк",
+          "aliases": "Халва Совкомбанк"
+        },
+        {
+          "id": "6764576497",
+          "title": "Совкомбанк",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "vtb",
+      "title": "ВТБ",
+      "aliases": "VTB",
+      "releases": [
+        {
+          "id": "472951966",
+          "title": "ВТБ Онлайн",
+          "aliases": "VTB Online"
+        }
+      ]
+    },
+    {
+      "key": "gazprombank",
+      "title": "Газпромбанк",
+      "aliases": "ГПБ Gazprombank",
+      "releases": [
+        {
+          "id": "1406492297",
+          "title": "Телекард 2.0",
+          "aliases": "Telecard Газпромбанк"
+        },
+        {
+          "id": "6755891115",
+          "title": "Газпромбанк",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "avito",
+      "title": "Авито",
+      "aliases": "Avito",
+      "releases": [
+        {
+          "id": "417281773",
+          "title": "Авито",
+          "aliases": "Avito"
+        }
+      ]
+    },
+    {
+      "key": "yandex-pay",
+      "title": "Яндекс Пэй",
+      "aliases": "Яндекс Пей Yandex Pay",
+      "releases": [
+        {
+          "id": "1634422317",
+          "title": "Яндекс Пэй",
+          "aliases": "Yandex Pay"
+        }
+      ]
+    },
+    {
+      "key": "mail",
+      "title": "Почта Mail",
+      "aliases": "Почта Mail.ru Mail.ru",
+      "releases": [
+        {
+          "id": "511310430",
+          "title": "Почта Mail.ru",
+          "aliases": "Почта Mail"
+        }
+      ]
+    },
+    {
+      "key": "kuper",
+      "title": "Купер",
+      "aliases": "Сбермаркет Kuper SberMarket",
+      "releases": [
+        {
+          "id": "6446631659",
+          "title": "Купер",
+          "aliases": "Супермаркет СберМаркет"
+        },
+        {
+          "id": "6505025679",
+          "title": "Kuper",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "ok",
+      "title": "Одноклассники",
+      "aliases": "OK Одноклассники Odnoklassniki",
+      "releases": [
+        {
+          "id": "398465498",
+          "title": "Одноклассники",
+          "aliases": "OK"
+        },
+        {
+          "id": "398465290",
+          "title": "Одноклассники",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "vk-video",
+      "title": "ВК Видео",
+      "aliases": "VK Video ВК Видео",
+      "releases": [
+        {
+          "id": "6451255697",
+          "title": "ВК Видео",
+          "aliases": "VK Video"
+        },
+        {
+          "id": "6447614666",
+          "title": "ВК Видео",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "vk-music",
+      "title": "VK Музыка",
+      "aliases": "ВК Музыка VK Music Boom",
+      "releases": [
+        {
+          "id": "1620951213",
+          "title": "VK Музыка",
+          "aliases": "VK Music"
+        },
+        {
+          "id": "1054372220",
+          "title": "VK Музыка",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "vk-messenger",
+      "title": "VK Мессенджер",
+      "aliases": "ВК Мессенджер VK Messenger",
+      "releases": [
+        {
+          "id": "1304720183",
+          "title": "VK Мессенджер",
+          "aliases": "VK Messenger"
+        },
+        {
+          "id": "1441659687",
+          "title": "VK мессенджер",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "dzen",
+      "title": "Дзен",
+      "aliases": "Дзен Zen Yandex Zen",
+      "releases": [
+        {
+          "id": "1588584698",
+          "title": "Дзен",
+          "aliases": "Zen"
+        },
+        {
+          "id": "1343242452",
+          "title": "Дзен",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "yandex-music",
+      "title": "Яндекс Музыка",
+      "aliases": "Yandex Music Яндекс Музыка",
+      "releases": [
+        {
+          "id": "522797858",
+          "title": "Яндекс Музыка",
+          "aliases": "Yandex Music"
+        },
+        {
+          "id": "520797969",
+          "title": "Яндекс Музыка",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "rutube",
+      "title": "Рутуб",
+      "aliases": "Rutube RUTUBE",
+      "releases": [
+        {
+          "id": "1049797596",
+          "title": "Рутуб",
+          "aliases": "Rutube"
+        },
+        {
+          "id": "966511294",
+          "title": "Рутуб",
+          "aliases": ""
+        },
+        {
+          "id": "6766530710",
+          "title": "SlicingDices",
+          "aliases": "Rutube"
+        },
+        {
+          "id": "6760892177",
+          "title": "Starship Battle: Commander",
+          "aliases": "Rutube"
+        }
+      ]
+    },
+    {
+      "key": "dgis",
+      "title": "2ГИС",
+      "aliases": "2GIS Дубль ГИС DGis",
+      "releases": [
+        {
+          "id": "481627348",
+          "title": "2ГИС",
+          "aliases": "2GIS"
+        }
+      ]
+    },
+    {
+      "key": "aeroflot",
+      "title": "Аэрофлот",
+      "aliases": "Aeroflot",
+      "releases": [
+        {
+          "id": "455285185",
+          "title": "Аэрофлот",
+          "aliases": "Aeroflot"
+        },
+        {
+          "id": "580243869",
+          "title": "Аэрофлот",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "s7",
+      "title": "S7 Airlines",
+      "aliases": "S7 Сибирь",
+      "releases": [
+        {
+          "id": "540014990",
+          "title": "S7 Airlines",
+          "aliases": "S7 Siberia"
+        },
+        {
+          "id": "552920434",
+          "title": "S7",
+          "aliases": ""
+        },
+        {
+          "id": "6755426632",
+          "title": "S7",
+          "aliases": "Сибирь"
+        }
+      ]
+    },
+    {
+      "key": "rzd",
+      "title": "РЖД",
+      "aliases": "RZD Железные дороги ЖД",
+      "releases": [
+        {
+          "id": "1163754386",
+          "title": "РЖД Пассажирам",
+          "aliases": "RZD"
+        },
+        {
+          "id": "1195015982",
+          "title": "Пассажирам ЖД",
+          "aliases": "РЖД"
+        }
+      ]
+    },
+    {
+      "key": "promsvyazbank",
+      "title": "Промсвязьбанк",
+      "aliases": "ПСБ PSB Promsvyazbank",
+      "releases": [
+        {
+          "id": "388523468",
+          "title": "Промсвязьбанк",
+          "aliases": "PSB"
+        },
+        {
+          "id": "6754700095",
+          "title": "Промсвязьбанк",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "mkb",
+      "title": "МКБ",
+      "aliases": "Московский Кредитный Банк MKB",
+      "releases": [
+        {
+          "id": "897498917",
+          "title": "МКБ Онлайн",
+          "aliases": "MKB"
+        },
+        {
+          "id": "1641088465",
+          "title": "МКБ",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "rosselkhozbank",
+      "title": "Россельхозбанк",
+      "aliases": "РСХБ RSHB Rosselhozbank",
+      "releases": [
+        {
+          "id": "603478826",
+          "title": "Россельхозбанк",
+          "aliases": "RSHB"
+        }
+      ]
+    },
+    {
+      "key": "renaissance",
+      "title": "Ренессанс",
+      "aliases": "Ренессанс банк Renaissance",
+      "releases": [
+        {
+          "id": "1252616434",
+          "title": "Ренессанс Кредит",
+          "aliases": "Renaissance"
+        },
+        {
+          "id": "1083085558",
+          "title": "Ренессанс банк",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "okko",
+      "title": "Окко",
+      "aliases": "Okko",
+      "releases": [
+        {
+          "id": "1105485221",
+          "title": "Окко",
+          "aliases": "Okko"
+        },
+        {
+          "id": "448868000",
+          "title": "Окко",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "wink",
+      "title": "Wink",
+      "aliases": "Винк Ростелеком",
+      "releases": [
+        {
+          "id": "1479274914",
+          "title": "Wink",
+          "aliases": "Wink Rostelecom"
+        },
+        {
+          "id": "1294366633",
+          "title": "Wink",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "sber-business",
+      "title": "СберБизнес",
+      "aliases": "Сбер Бизнес SberBusiness",
+      "releases": [
+        {
+          "id": "1227092102",
+          "title": "СберБизнес",
+          "aliases": "SberBusiness"
+        },
+        {
+          "id": "1641287030",
+          "title": "СберБизнес",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "vtb-business",
+      "title": "ВТБ Бизнес",
+      "aliases": "VTB Business",
+      "releases": [
+        {
+          "id": "1142144723",
+          "title": "ВТБ Бизнес",
+          "aliases": "VTB Business"
+        },
+        {
+          "id": "6760258038",
+          "title": "ВТБ Бизнес",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "t-invest",
+      "title": "Т-Инвестиции",
+      "aliases": "Тинькофф Инвестиции T-Investments",
+      "releases": [
+        {
+          "id": "1375567428",
+          "title": "Т-Инвестиции",
+          "aliases": "T-Investments"
+        },
+        {
+          "id": "6763549416",
+          "title": "Т-Инвестиции",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "bks",
+      "title": "БКС",
+      "aliases": "БКС Инвестиции BCS",
+      "releases": [
+        {
+          "id": "951379462",
+          "title": "БКС Мир инвестиций",
+          "aliases": "BCS"
+        }
+      ]
+    },
+    {
+      "key": "oblako-mail",
+      "title": "Облако Mail",
+      "aliases": "Облако Mail.ru Cloud",
+      "releases": [
+        {
+          "id": "465768498",
+          "title": "Облако Mail.ru",
+          "aliases": "Cloud Mail"
+        },
+        {
+          "id": "696551382",
+          "title": "Облако Mail",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "sberzvuk",
+      "title": "СберЗвук",
+      "aliases": "Звук Zvuk SberZvuk",
+      "releases": [
+        {
+          "id": "1182877840",
+          "title": "СберЗвук",
+          "aliases": "Zvuk"
+        },
+        {
+          "id": "6443779583",
+          "title": "Сберзвук",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "gazpromneft",
+      "title": "Газпромнефть",
+      "aliases": "ГПН AZS GPN",
+      "releases": [
+        {
+          "id": "945498498",
+          "title": "АЗС Газпромнефть",
+          "aliases": "GPN"
+        },
+        {
+          "id": "502808508",
+          "title": "Газпромнефть",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "lukoil",
+      "title": "Лукойл",
+      "aliases": "Lukoil ЛУКОЙЛ",
+      "releases": [
+        {
+          "id": "1081498268",
+          "title": "ЛУКОЙЛ",
+          "aliases": "Lukoil"
+        },
+        {
+          "id": "959900548",
+          "title": "Лукойл",
+          "aliases": ""
+        },
+        {
+          "id": "1575375696",
+          "title": "Лукойл Бизнес",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "marusya",
+      "title": "Маруся",
+      "aliases": "Marusya VK Маруся",
+      "releases": [
+        {
+          "id": "1494801817",
+          "title": "Маруся",
+          "aliases": "Marusya"
+        },
+        {
+          "id": "1467719381",
+          "title": "Маруся",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "sbermarket",
+      "title": "Сбермаркет",
+      "aliases": "СберМаркет Sbermarket Мегамаркет",
+      "releases": [
+        {
+          "id": "1116631498",
+          "title": "Сбермаркет",
+          "aliases": "Sbermarket"
+        }
+      ]
+    },
+    {
+      "key": "tiktok",
+      "title": "TikTok",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "835599320",
+          "title": "TikTok",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "whatsapp",
+      "title": "WhatsApp",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "310633997",
+          "title": "WhatsApp",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "alfa-investitsii",
+      "title": "Альфа Инвестиции",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1187815798",
+          "title": "Альфа Инвестиции",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "alfa-biznes",
+      "title": "Альфа-Бизнес",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6462882954",
+          "title": "Альфа-Бизнес",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "chat-gpt",
+      "title": "Chat GPT",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6448311069",
+          "title": "Chat GPT",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "amina",
+      "title": "Амина",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6749384265",
+          "title": "Амина",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "avtodor",
+      "title": "Автодор",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1497865709",
+          "title": "Автодор",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "sirius-vtb",
+      "title": "Сириус ВТБ",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6749962031",
+          "title": "Сириус ВТБ",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "happ",
+      "title": "Happ",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6504287215",
+          "title": "Happ",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "yula",
+      "title": "Юла",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1016489154",
+          "title": "Юла",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "haraba",
+      "title": "Haraba",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1477603193",
+          "title": "Haraba",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "rosselkhoz-bank",
+      "title": "Россельхоз Банк",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6446368818",
+          "title": "Россельхоз Банк",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "movix",
+      "title": "Movix",
+      "aliases": "Кино.Дом",
+      "releases": [
+        {
+          "id": "6753332416",
+          "title": "Кино.Дом",
+          "aliases": "Movix"
+        }
+      ]
+    },
+    {
+      "key": "lenta",
+      "title": "Лента",
+      "aliases": "О'КЕЙ Гипермаркеты и доставка",
+      "releases": [
+        {
+          "id": "1087812169",
+          "title": "О'КЕЙ Гипермаркеты и доставка",
+          "aliases": "Лента"
+        }
+      ]
+    },
+    {
+      "key": "aviakompaniya-alrosa",
+      "title": "Авиакомпания АЛРОСА",
+      "aliases": "Алмазная Миля",
+      "releases": [
+        {
+          "id": "6796619816",
+          "title": "Алмазная Миля",
+          "aliases": "Авиакомпания АЛРОСА"
+        }
+      ]
+    },
+    {
+      "key": "alfa-kapital",
+      "title": "Альфа Капитал",
+      "aliases": "Школа инвестора",
+      "releases": [
+        {
+          "id": "6767516632",
+          "title": "Школа инвестора",
+          "aliases": "Альфа Капитал"
+        }
+      ]
+    },
+    {
+      "key": "domru-biznes",
+      "title": "Дом.ру бизнес",
+      "aliases": "Корпоративный кабинет Бизнеса",
+      "releases": [
+        {
+          "id": "6759156206",
+          "title": "Корпоративный кабинет Бизнеса",
+          "aliases": "Дом.ру бизнес"
+        }
+      ]
+    },
+    {
+      "key": "novikombank",
+      "title": "Новикомбанк",
+      "aliases": "LunarCode",
+      "releases": [
+        {
+          "id": "6764754827",
+          "title": "LunarCode",
+          "aliases": "Новикомбанк"
+        }
+      ]
+    },
+    {
+      "key": "lenta-2",
+      "title": "Лента",
+      "aliases": "Лёгко",
+      "releases": [
+        {
+          "id": "6789156920",
+          "title": "Лёгко",
+          "aliases": "Лента"
+        }
+      ]
+    },
+    {
+      "key": "svoyo-rodnoe",
+      "title": "Своё | Родное",
+      "aliases": "Ярмарка Дома",
+      "releases": [
+        {
+          "id": "6781311617",
+          "title": "Ярмарка Дома",
+          "aliases": "Своё | Родное"
+        }
+      ]
+    },
+    {
+      "key": "rambler-sber-disk",
+      "title": "Рамблер & Сбер Диск",
+      "aliases": "Календарь: Умный помощник",
+      "releases": [
+        {
+          "id": "6746786886",
+          "title": "Календарь: Умный помощник",
+          "aliases": "Рамблер & Сбер Диск"
+        }
+      ]
+    },
+    {
+      "key": "surgutneftegazbank",
+      "title": "СургутНефтеГазБанк",
+      "aliases": "Черника Онлайн",
+      "releases": [
+        {
+          "id": "6776650255",
+          "title": "Черника Онлайн",
+          "aliases": "СургутНефтеГазБанк"
+        }
+      ]
+    },
+    {
+      "key": "premier",
+      "title": "Premier",
+      "aliases": "PianoWave",
+      "releases": [
+        {
+          "id": "6773297506",
+          "title": "PianoWave",
+          "aliases": "Premier"
+        }
+      ]
+    },
+    {
+      "key": "bakbonus",
+      "title": "Бак+Бонус",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6756371742",
+          "title": "Бак+Бонус",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "gazprom-investitsii",
+      "title": "Газпром Инвестиции",
+      "aliases": "BillFO",
+      "releases": [
+        {
+          "id": "6759976509",
+          "title": "BillFO",
+          "aliases": "Газпром Инвестиции"
+        }
+      ]
+    },
+    {
+      "key": "rskhb-biznes",
+      "title": "РСХБ Бизнес",
+      "aliases": "Тракторный Клуб",
+      "releases": [
+        {
+          "id": "6761844867",
+          "title": "Тракторный Клуб",
+          "aliases": "РСХБ Бизнес"
+        }
+      ]
+    },
+    {
+      "key": "domru",
+      "title": "Дом.РУ",
+      "aliases": "ПроСкорость",
+      "releases": [
+        {
+          "id": "6754636283",
+          "title": "ПроСкорость",
+          "aliases": "Дом.РУ"
+        }
+      ]
+    },
+    {
+      "key": "ubrir",
+      "title": "УБРиР",
+      "aliases": "РУбли",
+      "releases": [
+        {
+          "id": "6754563452",
+          "title": "РУбли",
+          "aliases": "УБРиР"
+        }
+      ]
+    },
+    {
+      "key": "alfa-strakhovanie",
+      "title": "Альфа Страхование",
+      "aliases": "HealthFlow",
+      "releases": [
+        {
+          "id": "6756132649",
+          "title": "HealthFlow",
+          "aliases": "Альфа Страхование"
+        }
+      ]
+    },
+    {
+      "key": "sogaz",
+      "title": "СОГАЗ",
+      "aliases": "Здоровье и страхование",
+      "releases": [
+        {
+          "id": "6448322800",
+          "title": "Здоровье и страхование",
+          "aliases": "СОГАЗ"
+        }
+      ]
+    },
+    {
+      "key": "bks-investitsii",
+      "title": "БКС Инвестиции",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1033882791",
+          "title": "БКС Инвестиции",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "yota",
+      "title": "Yota",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "871741640",
+          "title": "Yota",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "metro",
+      "title": "Метро",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1093391186",
+          "title": "Метро",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "russkiy-standart",
+      "title": "Русский Стандарт",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6759281643",
+          "title": "Русский Стандарт",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "apteka-aprel",
+      "title": "Аптека Апрель",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1446878085",
+          "title": "Аптека Апрель",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "azs-gpn",
+      "title": "АЗС ГПН",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1505540651",
+          "title": "АЗС ГПН",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "vk-admin",
+      "title": "VK admin",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6121396",
+          "title": "VK admin",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "tatneft",
+      "title": "Татнефть",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1514207975",
+          "title": "Татнефть",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "uchiru",
+      "title": "Учи.ру",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1142128526",
+          "title": "Учи.ру",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "whatsapp-business",
+      "title": "WhatsApp Business",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1386412985",
+          "title": "WhatsApp Business",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "vrach38",
+      "title": "Врач38",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1149268260",
+          "title": "Врач38",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "moya-shkola",
+      "title": "Моя школа",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6444533335",
+          "title": "Моя школа",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "sberkids",
+      "title": "Сберkids",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6760183578",
+          "title": "Сберkids",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "alfastrakhovanie-mobayl",
+      "title": "АльфаСтрахование Мобайл",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1039418352",
+          "title": "АльфаСтрахование Мобайл",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "kalkulyator",
+      "title": "Калькулятор+",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "470578793",
+          "title": "Калькулятор+",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "dom-gid",
+      "title": "Дом Гид",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6756063248",
+          "title": "Дом Гид",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "supernika",
+      "title": "Суперника",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1660808961",
+          "title": "Суперника",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "2books",
+      "title": "2Books",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1547175685",
+          "title": "2Books",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "yplaces",
+      "title": "Yplaces",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6448745076",
+          "title": "Yplaces",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "rbk-novosti",
+      "title": "РБК Новости",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "483524731",
+          "title": "РБК Новости",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "prozerno",
+      "title": "PROЗерно",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6760112867",
+          "title": "PROЗерно",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "triptally",
+      "title": "TripTally",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6449542227",
+          "title": "TripTally",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "bank-saratov",
+      "title": "Банк Саратов",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1518795559",
+          "title": "Банк Саратов",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "dom-yogi",
+      "title": "Дом Йоги",
+      "aliases": "МТС",
+      "releases": [
+        {
+          "id": "6745097862",
+          "title": "МТС",
+          "aliases": "Дом Йоги"
+        }
+      ]
+    },
+    {
+      "key": "tsifra-bank",
+      "title": "Цифра Банк",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6759003891",
+          "title": "Цифра Банк",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "vash-zsd-20",
+      "title": "Ваш ЗСД 2.0",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1161858450",
+          "title": "Ваш ЗСД 2.0",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "craftt",
+      "title": "CraftT",
+      "aliases": "ТБанк",
+      "releases": [
+        {
+          "id": "6756064549",
+          "title": "ТБанк",
+          "aliases": "CraftT"
+        }
+      ]
+    },
+    {
+      "key": "t-karta",
+      "title": "Т-карта",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1176497510",
+          "title": "Т-карта",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "uralairlines",
+      "title": "UralAirlines",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "866977959",
+          "title": "UralAirlines",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "au",
+      "title": "Au",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1467701468",
+          "title": "Au",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "wb-kurer",
+      "title": "WB курьер",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6444680258",
+          "title": "WB курьер",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "vk-hr-tek",
+      "title": "VK HR Tek",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1619752843",
+          "title": "VK HR Tek",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "teboil-pro",
+      "title": "Teboil PRO",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6702018451",
+          "title": "Teboil PRO",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "r-n-kart",
+      "title": "Р-Н Карт",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1438092935",
+          "title": "Р-Н Карт",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "stoloto",
+      "title": "Столото",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "579961527",
+          "title": "Столото",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "dion",
+      "title": "Dion",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1613727907",
+          "title": "Dion",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "r-n-kart-dlya-biznesa",
+      "title": "Р-Н Карт для бизнеса",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1438092934",
+          "title": "Р-Н Карт для бизнеса",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "tsifrovoy-klyuch",
+      "title": "Цифровой ключ",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6444128766",
+          "title": "Цифровой ключ",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "messendzher-komanda",
+      "title": "Мессенджер Команда",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1616562120",
+          "title": "Мессенджер Команда",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "zimniy-komfort",
+      "title": "Зимний комфорт",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1211887465",
+          "title": "Зимний комфорт",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "kluch",
+      "title": "Kluch",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6746730236",
+          "title": "Kluch",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "svoy-byudzhet",
+      "title": "Свой бюджет",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6443545473",
+          "title": "Свой бюджет",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "umnyy-byudzhet",
+      "title": "Умный бюджет",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "675039911",
+          "title": "Умный бюджет",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "loko-mobayl",
+      "title": "Локо Мобайл",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "895017259",
+          "title": "Локо Мобайл",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "breathe-with-me-breathwork",
+      "title": "Breathe With me: breathwork",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1610009500",
+          "title": "Breathe With me: breathwork",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "mini-chat",
+      "title": "Mini chat",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1506912979",
+          "title": "Mini chat",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "evoclub-guest",
+      "title": "EvoClub guest",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "873991930",
+          "title": "EvoClub guest",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "moy-gaz",
+      "title": "Мой ГАЗ",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1220406502",
+          "title": "Мой ГАЗ",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "incy",
+      "title": "INCY",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6756943388",
+          "title": "INCY",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "intranet-cherkizovo",
+      "title": "Интранет Черкизово",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6459053698",
+          "title": "Интранет Черкизово",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "artiforce",
+      "title": "Artiforce",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1436329738",
+          "title": "Artiforce",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "patrolkit",
+      "title": "PatrolKit",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6769063290",
+          "title": "PatrolKit",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "finamtrade",
+      "title": "FinamTrade",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "434829194",
+          "title": "FinamTrade",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "gosuslugi-moskvy",
+      "title": "Госуслуги Москвы",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "566254786",
+          "title": "Госуслуги Москвы",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "yaqin",
+      "title": "Yaqin",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6812428354",
+          "title": "Yaqin",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "kuban-kredit",
+      "title": "Кубань Кредит",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6472707378",
+          "title": "Кубань Кредит",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "dnevnik-mesh",
+      "title": "Дневник МЭШ",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1475774929",
+          "title": "Дневник МЭШ",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "iproxy",
+      "title": "Iproxy",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "6742786598",
+          "title": "Iproxy",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "iquik-x",
+      "title": "iQUIK X",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "1265748980",
+          "title": "iQUIK X",
+          "aliases": ""
+        }
+      ]
+    },
+    {
+      "key": "vesti-fm",
+      "title": "Вести FM",
+      "aliases": "",
+      "releases": [
+        {
+          "id": "914790844",
+          "title": "Вести FM",
+          "aliases": ""
         }
       ]
     }
