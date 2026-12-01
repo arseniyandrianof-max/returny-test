@@ -77,11 +77,11 @@ class Application:
         token = auth[7:] if auth.startswith("Bearer ") else ""
         if method in {"POST", "PATCH"} and env.get("HTTP_ORIGIN") not in (None, origin):
             raise Problem(403, "Запрос с другого сайта отклонён.")
-        if path == "/api/config" and method == "GET":
+        if path == "/api/config" and method in ("GET", "HEAD"):
             return json_response(self.store.config())
         if path == "/api/orders" and method == "POST":
             return json_response(self.store.create(token, json_body(env), client))
-        if path == "/api/order" and method == "GET":
+        if path == "/api/order" and method in ("GET", "HEAD"):
             return json_response(self.store.status(token))
         if path == "/api/demo/confirm" and method == "POST":
             json_body(env)
@@ -97,7 +97,7 @@ class Application:
             except Problem:
                 self.store.limit("admin:" + client, 12)
                 raise
-            if path == "/api/admin/orders" and method == "GET":
+            if path == "/api/admin/orders" and method in ("GET", "HEAD"):
                 try:
                     args = parse_qs(env.get("QUERY_STRING", ""), max_num_fields=10)
                 except ValueError:
@@ -113,15 +113,15 @@ class Application:
         if path == "/api/license/auth" and method == "POST":
             data = json_body(env)
             return json_response(self.licensing.auth(data.get("fingerprint", ""), client))
-        if path == "/api/license/balance" and method == "GET":
+        if path == "/api/license/balance" and method in ("GET", "HEAD"):
             return json_response(self.licensing.balance(token, client))
-        if path == "/api/license/tariffs" and method == "GET":
+        if path == "/api/license/tariffs" and method in ("GET", "HEAD"):
             return json_response(self.licensing.tariffs())
         if path == "/api/license/purchase" and method == "POST":
             data = json_body(env)
             return json_response(self.licensing.purchase(
                 token, data.get("tariff_id", ""), data.get("email", ""), client))
-        if path == "/api/license/purchase/status" and method == "GET":
+        if path == "/api/license/purchase/status" and method in ("GET", "HEAD"):
             try:
                 args = parse_qs(env.get("QUERY_STRING", ""), max_num_fields=5)
             except ValueError:
@@ -143,14 +143,14 @@ class Application:
             except Problem:
                 self.store.limit("admin:" + client, 12)
                 raise
-            if path == "/api/admin/license/tariffs" and method == "GET":
+            if path == "/api/admin/license/tariffs" and method in ("GET", "HEAD"):
                 return json_response(self.licensing.admin_tariffs())
             if path == "/api/admin/license/tariffs" and method == "POST":
                 return json_response(self.licensing.admin_create_tariff(json_body(env)))
             if re.fullmatch(r"/api/admin/license/tariffs/[a-z0-9-]{1,40}", path) and method == "PATCH":
                 return json_response(self.licensing.admin_update_tariff(
                     path.rsplit("/", 1)[1], json_body(env)))
-            if path == "/api/admin/license/accounts" and method == "GET":
+            if path == "/api/admin/license/accounts" and method in ("GET", "HEAD"):
                 try:
                     args = parse_qs(env.get("QUERY_STRING", ""), max_num_fields=5)
                 except ValueError:
@@ -176,17 +176,17 @@ class Application:
         if path == "/api/online/download" and method == "POST":
             data = json_body(env)
             return json_response(self.online.download(token, data.get("id", ""), data.get("title", "app")))
-        if re.fullmatch(r"/api/online/manifest/[A-Za-z0-9_-]{43}", path) and method == "GET":
+        if re.fullmatch(r"/api/online/manifest/[A-Za-z0-9_-]{43}", path) and method in ("GET", "HEAD"):
             dt = path.rsplit("/", 1)[1]
             xml = self.online.manifest(dt).encode()
             return 200, [("Content-Type", "text/xml; charset=utf-8"), ("Content-Length", str(len(xml)))], [xml]
-        if re.fullmatch(r"/api/online/ipa/[A-Za-z0-9_-]{43}", path) and method == "GET":
+        if re.fullmatch(r"/api/online/ipa/[A-Za-z0-9_-]{43}", path) and method in ("GET", "HEAD"):
             dt = path.rsplit("/", 1)[1]
             return file_response(self.online.ipa_file(dt), download=True)
         if path == "/api/online/close" and method == "POST":
             self.online.close_session(token)
             return json_response({"ok": True})
-        if re.fullmatch(r"/files/[A-Za-z0-9_-]{43}", path) and method == "GET":
+        if re.fullmatch(r"/files/[A-Za-z0-9_-]{43}", path) and method in ("GET", "HEAD"):
             return file_response(self.store.redeem(path.rsplit("/", 1)[1]), download=True)
         if method in {"GET", "HEAD"}:
             if path in PAGES:
