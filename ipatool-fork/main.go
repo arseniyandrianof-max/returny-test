@@ -91,8 +91,6 @@ type session struct {
 func failure(code string) response { return response{Error: code} }
 
 func classify(err error, fallback string) response {
-	fmt.Fprintf(os.Stderr, "CLASSIFY: fallback=%s err=%v type=%T
-", fallback, err, err)
 	// Apple and transport diagnostics can include account data and signed URLs.
 	// Expose only error categories via the private protocol.
 	var network net.Error
@@ -191,8 +189,6 @@ func (s *session) handle(req request) response {
 			return failure("not_prepared")
 		}
 		login, err := s.store.Login(appstore.LoginInput{Email: req.Account, Password: req.Password, AuthCode: req.Code})
-		fmt.Fprintf(os.Stderr, "LOGIN result: err=%v account_email=%q
-", err, login.Account.Email)
 		if err != nil {
 			return classify(err, "auth")
 		}

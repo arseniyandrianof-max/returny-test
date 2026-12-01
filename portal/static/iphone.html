@@ -71,8 +71,9 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--a
   border-radius:12px;background:var(--bg);cursor:pointer;text-align:left;font-family:inherit;
   font-size:15px;color:var(--text);transition:border-color .2s;width:100%}
 .app-btn:hover{border-color:var(--accent)}
-.app-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;
-  justify-content:center;color:#fff;font-weight:700;font-size:16px;flex-shrink:0}
+.app-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:700;font-size:16px;flex-shrink:0;overflow:hidden}
+.app-icon img{width:100%;height:100%;object-fit:cover;border-radius:12px}
 .app-btn .meta{color:var(--muted);font-size:13px}
 .progress{width:100%;height:6px;border-radius:3px;background:var(--border);overflow:hidden;margin:16px 0}
 .progress-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .3s;width:0%}
@@ -89,7 +90,7 @@ footer a{color:var(--muted)}
 <body>
 <header>
   <a class="logo" href="/"><img src="/assets/returny.png" width="28" height="28" alt="">returny</a>
-  <a class="back" href="/">Назад</a>
+  <a class="back" href="/">На главную</a>
 </header>
 <main class="wrap">
   <div class="step-bar" id="steps">
@@ -160,6 +161,7 @@ footer a{color:var(--muted)}
       <p class="sub" id="install-sub">Нажмите кнопку ниже, чтобы установить на этот iPhone.</p>
       <a class="btn btn-install mt" id="install-btn" href="#">Установить на iPhone</a>
       <p class="fine mt">После нажатия iOS спросит подтверждение. Приложение появится на домашнем экране.</p>
+      <button id="btn-back-to-list" class="btn btn-outline mt">Выбрать другое приложение</button>
     </div>
     <div class="error-box" id="install-error"></div>
   </section>
@@ -170,13 +172,13 @@ footer a{color:var(--muted)}
       <div style="font-size:48px;color:var(--error)">&#10007;</div>
       <h1 class="mt" id="fail-title">Не удалось</h1>
       <p class="sub" id="fail-reason"></p>
-      <button class="btn btn-outline mt" onclick="goToStep('s-select')">Выбрать другое приложение</button>
-      <button class="btn btn-outline mt" onclick="location.reload()">Начать заново</button>
+      <button id="btn-choose-other" class="btn btn-outline mt">Выбрать другое приложение</button>
+      <button id="btn-restart" class="btn btn-outline mt">Начать заново</button>
     </div>
   </section>
 </main>
 <footer>
-  <p>&copy; 2026 returny &middot; <a href="/">Главная</a></p>
+  <p>&copy; 2026 returny</p>
 </footer>
 <script type="module" src="/assets/iphone.js"></script>
 </body>

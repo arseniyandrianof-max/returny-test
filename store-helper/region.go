@@ -2,8 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
-	"os"
 	"encoding/json"
 	"errors"
 	"io"
@@ -122,24 +120,25 @@ func (r *regionalListings) resolve(ctx context.Context, storefront string) error
 	if r.storefront == storefront && r.country != "" {
 		return nil
 	}
+
+	identifier, _, _ := strings.Cut(strings.TrimSpace(storefront), ",")
+	identifier, _, _ = strings.Cut(identifier, "-")
+
+	// Try the hardcoded map first — instant, no network, works from any IP.
+	if cc, ok := storefrontCountry[identifier]; ok {
+		r.storefront, r.country, r.cache = storefront, cc, make(map[string]listingCheck)
+		return nil
+	}
+
+	// Fall back to the Apple genre API for unknown storefronts.
 	country, err := appstore.ReturnyStorefrontCountry(storefront, func(req storehttp.Request) (storehttp.Result[[]byte], error) {
 		data, err := r.read(ctx, req.URL, req.Headers)
 		return storehttp.Result[[]byte]{StatusCode: http.StatusOK, Data: data}, err
 	})
 	country = strings.ToLower(country)
 	if err != nil || !countryFormat.MatchString(country) {
-		fmt.Fprintf(os.Stderr, "RESOLVE API FAIL: storefront=%s country=%q err=%v, trying fallback\n", storefront, country, err)
-		identifier, _, _ := strings.Cut(strings.TrimSpace(storefront), ",")
-		identifier, _, _ = strings.Cut(identifier, "-")
-		if cc, ok := storefrontCountry[identifier]; ok {
-			country = cc
-			fmt.Fprintf(os.Stderr, "RESOLVE FALLBACK OK: %s -> %s\n", identifier, cc)
-		} else {
-			fmt.Fprintf(os.Stderr, "RESOLVE FALLBACK MISS: identifier=%s\n", identifier)
-			return errListing
-		}
+		return errListing
 	}
-	fmt.Fprintf(os.Stderr, "RESOLVE OK: storefront=%s country=%s\n", storefront, country)
 	r.storefront, r.country, r.cache = storefront, country, make(map[string]listingCheck)
 	return nil
 }
@@ -163,13 +162,10 @@ func (r *regionalListings) lookup(ctx context.Context, ids []string) (map[string
 	}
 	values := url.Values{"country": {r.country}, "id": {strings.Join(slices.Sorted(maps.Keys(requested)), ",")}}
 	lookupURL := "https://itunes.apple.com/lookup?"+values.Encode()
-	fmt.Fprintf(os.Stderr, "LOOKUP: url=%s\n", lookupURL)
 	data, err := r.read(ctx, lookupURL, nil)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "LOOKUP READ FAIL: err=%v\n", err)
 		return nil, err
 	}
-	fmt.Fprintf(os.Stderr, "LOOKUP DATA: len=%d preview=%.300s\n", len(data), string(data))
 	var payload struct {
 		ResultCount *int `json:"resultCount"`
 		Results     []struct {
@@ -244,13 +240,10 @@ func (s *session) recoveryCatalog() response {
 	ctx, cancel := context.WithTimeout(context.Background(), catalogTimeout)
 	defer cancel()
 	ids := slices.Sorted(maps.Keys(probeIDs))
-	fmt.Fprintf(os.Stderr, "PROBE: storefront=%s ids=%d\n", s.account.StoreFront, len(ids))
 	missing, err := s.listings.missing(ctx, s.account.StoreFront, ids, true)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "PROBE FAIL: err=%v\n", err)
 		return failure("listing_unknown")
 	}
-	fmt.Fprintf(os.Stderr, "PROBE OK: missing=%d\n", len(missing))
 	return response{IDs: slices.DeleteFunc(ids, func(id string) bool { return !missing[id] })}
 }
 

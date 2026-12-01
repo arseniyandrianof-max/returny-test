@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Returny — верни приложения на iPhone</title>
+<meta name="description" content="Apple удалила приложение из App Store? Returny достанет его из истории твоего Apple Account и поставит обратно на телефон.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+
+<style>
+:root {
+  --bg: #09090b;
+  --fg: #f0f0f0;
+  --fg-muted: #9a9aab;
+  --surface: #131318;
+  --surface-raised: #1c1c24;
+  --accent: #a855f7;
+  --accent-hover: #c084fc;
+  --accent-soft: rgba(168, 85, 247, 0.12);
+  --accent-glow: rgba(168, 85, 247, 0.25);
+  --border: rgba(255, 255, 255, 0.07);
+  --radius: 12px;
+  --radius-lg: 20px;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --hero-gradient: linear-gradient(135deg, #1a0a2e 0%, #09090b 60%, #0d0518 100%);
+  color-scheme: dark;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; }
+h2 { font-size: clamp(1.5rem, 3.5vw, 2.2rem); font-weight: 600; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+
+.wrap { max-width: 960px; margin: 0 auto; }
+
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(9, 9, 11, 0.8);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 0;
+}
+nav .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+.logo span { color: var(--accent); }
+.nav-links {
+  display: flex;
+  gap: 1.5rem;
+  list-style: none;
+  align-items: center;
+}
+.nav-links a {
+  color: var(--fg-muted);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--fg); }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.5rem;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: all 0.2s;
+  border: none;
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 20px var(--accent-glow), 0 4px 12px rgba(0,0,0,0.3);
+}
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 0 30px var(--accent-glow), 0 6px 16px rgba(0,0,0,0.4); }
+.btn-outline {
+  background: transparent;
+  color: var(--accent);
+  border: 1.5px solid rgba(168, 85, 247, 0.4);
+}
+.btn-outline:hover { background: var(--accent-soft); border-color: var(--accent); }
+.btn-ghost {
+  background: rgba(255,255,255,0.08);
+  color: #e0d4f5;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+.btn-ghost:hover { background: rgba(168, 85, 247, 0.15); border-color: rgba(168, 85, 247, 0.5); }
+
+@media (max-width: 700px) {
+  .nav-links .nav-hide { display: none; }
+}
+
+.hero {
+  background: var(--hero-gradient);
+  padding-top: 5rem;
+  padding-bottom: 4rem;
+  margin-left: -16px;
+  margin-right: -16px;
+  position: relative;
+  overflow: hidden;
+}
+.hero .wrap {
+  padding-left: 16px;
+  padding-right: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+.hero-text { color: #d4c6f0; }
+.hero h1 { color: #fff; margin-bottom: 1rem; }
+.hero p { font-size: 1.05rem; line-height: 1.65; margin-bottom: 1.75rem; color: #9a8ebb; }
+.hero-buttons { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.hero-note { font-size: 0.8rem; color: #6b5f8a; margin-top: 1rem; }
+
+.hero-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+.phone-frame {
+  width: 220px;
+  height: 440px;
+  background: #0c0c10;
+  border-radius: 32px;
+  border: 2px solid rgba(168, 85, 247, 0.2);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 60px rgba(168, 85, 247, 0.1);
+}
+.phone-screen {
+  position: absolute;
+  inset: 12px 8px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #110a1e 0%, #0c0812 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 0.75rem 1rem;
+  gap: 0.6rem;
+}
+.phone-notch {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 22px;
+  background: #0c0c10;
+  border-radius: 0 0 14px 14px;
+  z-index: 2;
+}
+.phone-app-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+.phone-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: fadeInUp 0.6s ease both;
+}
+.phone-app:nth-child(1) { animation-delay: 0.3s; }
+.phone-app:nth-child(2) { animation-delay: 0.5s; }
+.phone-app:nth-child(3) { animation-delay: 0.7s; }
+.phone-app:nth-child(4) { animation-delay: 0.9s; }
+.phone-app:nth-child(5) { animation-delay: 1.1s; }
+.phone-app:nth-child(6) { animation-delay: 1.3s; }
+.phone-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+}
+.phone-app span {
+  font-size: 8px;
+  color: #aaa;
+  text-align: center;
+  white-space: nowrap;
+}
+.floating-icons {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.float-icon {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  opacity: 0.3;
+  animation: float 6s ease-in-out infinite;
+}
+.float-icon:nth-child(1) { top: 10%; left: -15%; background: #a855f7; animation-delay: 0s; }
+.float-icon:nth-child(2) { top: 50%; right: -10%; background: #7c3aed; animation-delay: 1.5s; }
+.float-icon:nth-child(3) { bottom: 20%; left: -10%; background: #c084fc; animation-delay: 3s; }
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(5deg); }
+}
+
+@media (max-width: 700px) {
+  .hero .wrap { grid-template-columns: 1fr; text-align: center; }
+  .hero-buttons { justify-content: center; }
+  .hero-visual { order: -1; }
+  .phone-frame { width: 180px; height: 360px; }
+  .phone-icon { width: 36px; height: 36px; font-size: 1rem; }
+}
+
+section { padding: 4rem 0; }
+.section-label {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+.section-desc {
+  color: var(--fg-muted);
+  font-size: 1rem;
+  max-width: 600px;
+  margin-bottom: 2.5rem;
+}
+.section-desc.centered { margin-left: auto; margin-right: auto; }
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 1rem;
+}
+.app-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1rem;
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.app-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 20px var(--accent-glow); border-color: rgba(168, 85, 247, 0.3); }
+.app-card-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  margin: 0 auto 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+}
+.app-card h3 { font-size: 0.9rem; margin-bottom: 0.25rem; }
+.app-card p { font-size: 0.75rem; color: var(--fg-muted); }
+.catalog-note {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  color: var(--fg-muted);
+  line-height: 1.6;
+}
+
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  counter-reset: step;
+}
+.step {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+.step-number {
+  counter-increment: step;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.step h3 { margin-bottom: 0.3rem; }
+.step p { color: var(--fg-muted); font-size: 0.9rem; }
+
+.security-section {
+  background: var(--surface);
+  margin-left: -16px;
+  margin-right: -16px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.security-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+.security-card {
+  padding: 1.5rem;
+  background: var(--bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.security-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+.security-icon svg { width: 20px; height: 20px; stroke: var(--accent); }
+.security-card h3 { margin-bottom: 0.4rem; }
+.security-card p { font-size: 0.85rem; color: var(--fg-muted); }
+.security-footer { margin-top: 1.5rem; font-size: 0.85rem; color: var(--fg-muted); }
+
+@media (max-width: 700px) {
+  .security-grid { grid-template-columns: 1fr; }
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.price-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  text-align: center;
+  transition: transform 0.2s;
+  position: relative;
+}
+.price-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.price-card.popular {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 30px var(--accent-glow);
+}
+.price-card.popular::before {
+  content: 'Выгодно';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.03em;
+}
+.price-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-muted);
+  margin-bottom: 0.5rem;
+}
+.price-count {
+  font-size: 0.9rem;
+  color: var(--fg-muted);
+  margin-bottom: 0.75rem;
+}
+.price-amount {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2rem;
+  color: var(--fg);
+  margin-bottom: 0.25rem;
+}
+.price-amount span { font-size: 1rem; font-weight: 500; }
+.price-per {
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 700px) {
+  .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 420px) {
+  .pricing-grid { grid-template-columns: 1fr; max-width: 280px; margin-left: auto; margin-right: auto; }
+}
+
+.faq-list { display: flex; flex-direction: column; gap: 0; max-width: 720px; }
+.faq-item { border-bottom: 1px solid var(--border); }
+.faq-q {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.1rem 0;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+  background: none;
+  border: none;
+  color: var(--fg);
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-body);
+  gap: 1rem;
+}
+.faq-q::after {
+  content: '+';
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--fg-muted);
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.faq-item.open .faq-q::after { content: '\2212'; }
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+.faq-a-inner {
+  padding-bottom: 1.1rem;
+  font-size: 0.9rem;
+  color: var(--fg-muted);
+  line-height: 1.65;
+}
+
+.cta-section {
+  background: var(--hero-gradient);
+  margin-left: -16px;
+  margin-right: -16px;
+  padding: 4rem 16px;
+  text-align: center;
+  color: #e8edf5;
+}
+.cta-section h2 { color: #fff; margin-bottom: 1rem; }
+.cta-section p { color: #9a8ebb; max-width: 520px; margin: 0 auto 2rem; font-size: 1rem; }
+
+footer {
+  padding: 3rem 0 2rem;
+  border-top: 1px solid var(--border);
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 2rem;
+}
+.footer-brand p { font-size: 0.85rem; color: var(--fg-muted); margin-top: 0.5rem; }
+.footer-col h4 {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-muted);
+  margin-bottom: 0.75rem;
+}
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+.footer-col a { color: var(--fg-muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+.footer-col a:hover { color: var(--fg); }
+.footer-disclaimer {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .footer-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+}
+
+@keyframes revealUp {
+  from { opacity: 0; transform: translateY(50px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmerSlide {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@keyframes cardGlint {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+@keyframes orbPulse {
+  0%, 100% { opacity: 0.15; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.25; transform: translate(-50%, -50%) scale(1.1); }
+}
+
+.reveal-ready { opacity: 0; }
+.reveal-go {
+  animation: revealUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.reveal-delay-1 { animation-delay: 0.12s !important; }
+.reveal-delay-2 { animation-delay: 0.24s !important; }
+.reveal-delay-3 { animation-delay: 0.36s !important; }
+.reveal-delay-4 { animation-delay: 0.48s !important; }
+
+.glow-orb {
+  position: fixed;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.2) 0%, rgba(124, 58, 237, 0.08) 40%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  filter: blur(30px);
+  animation: orbPulse 4s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.glow-orb.active { opacity: 0.2; animation-play-state: running; }
+
+.shimmer-line {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(168,85,247,0.5) 30%, rgba(192,132,252,0.9) 50%, rgba(168,85,247,0.5) 70%, transparent 100%);
+  background-size: 200% 100%;
+  opacity: 0;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
+}
+.shimmer-line.go {
+  opacity: 1;
+  animation: shimmerSlide 2s ease-in-out infinite;
+}
+
+section { position: relative; overflow: hidden; }
+
+.app-card, .security-card, .price-card, .step {
+  position: relative;
+  overflow: hidden;
+}
+.app-card::after, .security-card::after, .price-card::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 60%;
+  left: -100%;
+  background: linear-gradient(90deg, transparent, rgba(168,85,247,0.15), transparent);
+  pointer-events: none;
+}
+.card-glint::after {
+  animation: cardGlint 0.8s ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="wrap">
+    <a href="/" class="logo"><span>R</span>eturny</a>
+    <ul class="nav-links">
+      <li class="nav-hide"><a href="#how">Как это работает</a></li>
+      <li class="nav-hide"><a href="#apps">Приложения</a></li>
+      <li class="nav-hide"><a href="#pricing">Стоимость</a></li>
+      <li><a href="/iphone" class="btn btn-primary">Восстановить</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="glow-orb" id="glowOrb"></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap">
+    <div class="hero-text">
+      <h1>Верни свои приложения на&nbsp;iPhone</h1>
+      <p>Apple удалила приложение из App Store? Returny достанет его из истории твоего Apple&nbsp;Account и поставит обратно на телефон. Без компьютера, без&nbsp;шнура.</p>
+      <div class="hero-buttons">
+        <a href="/iphone" class="btn btn-primary">Восстановить приложения</a>
+        <a href="#how" class="btn btn-ghost">Как это работает</a>
+      </div>
+      <p class="hero-note">Работает с приложениями, которые ты раньше скачивал через свой Apple&nbsp;Account.</p>
+    </div>
+    <div class="hero-visual">
+      <div class="floating-icons">
+        <div class="float-icon"></div>
+        <div class="float-icon"></div>
+        <div class="float-icon"></div>
+      </div>
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-app-grid">
+            <div class="phone-app">
+              <div class="phone-icon" style="background: linear-gradient(135deg, #21a038, #00b956);">C</div>
+              <span>Сбербанк</span>
+            </div>
+            <div class="phone-app">
+              <div class="phone-icon" style="background: linear-gradient(135deg, #ef3124, #ff5c4d);">A</div>
+              <span>Альфа</span>
+            </div>
+            <div class="phone-app">
+              <div class="phone-icon" style="background: linear-gradient(135deg, #ffdd2d, #fcc521);">T</div>
+              <span>Т-Банк</span>
+            </div>
+            <div class="phone-app">
+              <div class="phone-icon" style="background: linear-gradient(135deg, #4c75a3, #5181b8);">V</div>
+              <span>ВКонтакте</span>
+            </div>
+            <div class="phone-app">
+              <div class="phone-icon" style="background: linear-gradient(135deg, #0077ff, #0088ff);">M</div>
+              <span>MAX</span>
+            </div>
+            <div class="phone-app">
+              <div class="phone-icon" style="background: linear-gradient(135deg, #00aaff, #97cf26);">A</div>
+              <span>Авито</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CATALOG -->
+<section id="apps" class="reveal">
+  <div class="wrap">
+    <div class="section-label">Каталог</div>
+    <h2>Твои приложения снова с тобой</h2>
+    <p class="section-desc">Банки, мессенджеры, соцсети. Всё, что пропало из App Store, но осталось в истории твоего аккаунта.</p>
+    <div class="app-grid">
+      <div class="app-card">
+        <div class="app-card-icon" style="background: linear-gradient(135deg, #21a038, #00b956);">C</div>
+        <h3>Сбербанк</h3>
+        <p>Банк</p>
+      </div>
+      <div class="app-card">
+        <div class="app-card-icon" style="background: linear-gradient(135deg, #ef3124, #ff5c4d);">A</div>
+        <h3>Альфа-Банк</h3>
+        <p>Банк</p>
+      </div>
+      <div class="app-card">
+        <div class="app-card-icon" style="background: linear-gradient(135deg, #ffdd2d, #fcc521); color: #333;">T</div>
+        <h3>Т-Банк</h3>
+        <p>Банк</p>
+      </div>
+      <div class="app-card">
+        <div class="app-card-icon" style="background: linear-gradient(135deg, #4c75a3, #5181b8);">V</div>
+        <h3>ВКонтакте</h3>
+        <p>Соцсеть</p>
+      </div>
+      <div class="app-card">
+        <div class="app-card-icon" style="background: linear-gradient(135deg, #0077ff, #0088ff);">M</div>
+        <h3>MAX</h3>
+        <p>Мессенджер</p>
+      </div>
+      <div class="app-card">
+        <div class="app-card-icon" style="background: linear-gradient(135deg, #00aaff, #97cf26);">A</div>
+        <h3>Авито</h3>
+        <p>Объявления</p>
+      </div>
+    </div>
+    <div class="catalog-note">
+      Это часть приложений, которые можно проверить. После подключения Apple Account мы покажем полный список того, что доступно именно тебе.
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="reveal">
+  <div class="wrap">
+    <div class="section-label">Процесс</div>
+    <h2>Пять минут до результата</h2>
+    <p class="section-desc">Всё происходит прямо на iPhone. Компьютер не нужен.</p>
+    <div class="steps-list">
+      <div class="step">
+        <div class="step-number">1</div>
+        <div>
+          <h3>Войди в Apple Account</h3>
+          <p>Используй тот аккаунт, через который раньше скачивал приложения.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <div>
+          <h3>Подтверди вход кодом</h3>
+          <p>Apple пришлёт код подтверждения на доверенное устройство.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <div>
+          <h3>Выбери приложения</h3>
+          <p>Returny проверит историю загрузок и покажет, что можно восстановить.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">4</div>
+        <div>
+          <h3>Оплати скачивание</h3>
+          <p>Одно скачивание — одно приложение. Пакеты от 199 ₽.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">5</div>
+        <div>
+          <h3>Получи приложение на iPhone</h3>
+          <p>Нажми «Установить» и подожди. Приложение появится на домашнем экране.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section id="security" class="security-section reveal">
+  <div class="wrap">
+    <div class="section-label">Безопасность</div>
+    <h2>Данные под контролем</h2>
+    <p class="section-desc">Мы знаем, что ты доверяешь нам доступ к аккаунту. Вот как мы с этим обходимся.</p>
+    <div class="security-grid">
+      <div class="security-card">
+        <div class="security-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>Конфиденциальность</h3>
+        <p>Данные Apple Account используются только для восстановления приложений. Не для рекламы, не для перепродажи.</p>
+      </div>
+      <div class="security-card">
+        <div class="security-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3>Шифрование</h3>
+        <p>Вся передача данных идёт по защищённому HTTPS-соединению.</p>
+      </div>
+      <div class="security-card">
+        <div class="security-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <h3>Ограниченный доступ</h3>
+        <p>К данным обращается только сервис Returny в момент работы. Третьи лица доступа не имеют.</p>
+      </div>
+    </div>
+    <p class="security-footer">Мы не передаём данные третьим лицам и не используем их ни для чего, кроме восстановления.</p>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="reveal">
+  <div class="wrap">
+    <div class="section-label">Тарифы</div>
+    <h2>Сколько приложений вернуть?</h2>
+    <p class="section-desc">Чем больше пакет, тем дешевле каждое скачивание.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-name">Старт</div>
+        <div class="price-count">1 приложение</div>
+        <div class="price-amount">199 <span>₽</span></div>
+        <div class="price-per">199 ₽ / шт.</div>
+        <a href="/iphone" class="btn btn-outline" style="width:100%;">Выбрать</a>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Дуэт</div>
+        <div class="price-count">2 приложения</div>
+        <div class="price-amount">349 <span>₽</span></div>
+        <div class="price-per">175 ₽ / шт.</div>
+        <a href="/iphone" class="btn btn-outline" style="width:100%;">Выбрать</a>
+      </div>
+      <div class="price-card popular">
+        <div class="price-name">Комфорт</div>
+        <div class="price-count">3 приложения</div>
+        <div class="price-amount">499 <span>₽</span></div>
+        <div class="price-per">166 ₽ / шт.</div>
+        <a href="/iphone" class="btn btn-primary" style="width:100%;">Выбрать</a>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Максимум</div>
+        <div class="price-count">5 приложений</div>
+        <div class="price-amount">799 <span>₽</span></div>
+        <div class="price-per">160 ₽ / шт.</div>
+        <a href="/iphone" class="btn btn-outline" style="width:100%;">Выбрать</a>
+      </div>
+    </div>
+    <p style="text-align:center; color: var(--fg-muted); font-size: 0.8rem; margin-top: 1.25rem;">Одно скачивание = одно приложение. Купленные скачивания зачисляются на баланс Returny.</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="reveal">
+  <div class="wrap">
+    <div class="section-label">FAQ</div>
+    <h2>Частые вопросы</h2>
+    <div class="faq-list" style="margin-top: 1.5rem;">
+      <div class="faq-item">
+        <button class="faq-q">Какие приложения можно восстановить?</button>
+        <div class="faq-a"><div class="faq-a-inner">Те, которые ты раньше скачивал через свой Apple Account. Банковские приложения, мессенджеры, соцсети и другие сервисы, удалённые из App Store.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">А если я никогда не скачивал приложение?</button>
+        <div class="faq-a"><div class="faq-a-inner">Тогда восстановить не получится. Returny работает только с историей загрузок твоего аккаунта.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Купил новый iPhone. Получится?</button>
+        <div class="faq-a"><div class="faq-a-inner">Да. Подключи тот же Apple Account, который использовал на старом телефоне, и выбери приложения для восстановления.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Нужен ли пароль от Apple Account?</button>
+        <div class="faq-a"><div class="faq-a-inner">Да, для авторизации. Также может понадобиться код подтверждения от Apple.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Это безопасно?</button>
+        <div class="faq-a"><div class="faq-a-inner">Данные аккаунта используются только для процесса восстановления. Мы не храним пароли и не передаём информацию третьим лицам. Подробнее в политике конфиденциальности.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Приложения нет в каталоге. Что делать?</button>
+        <div class="faq-a"><div class="faq-a-inner">Убедись, что используешь правильный Apple Account. Если приложение всё равно не появилось, напиши в поддержку.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Что если восстановление не сработает?</button>
+        <div class="faq-a"><div class="faq-a-inner">Обратись в поддержку Returny. Мы разберёмся и поможем. Условия возврата средств описаны в правилах сервиса.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section reveal">
+  <h2>Привычные приложения ждут</h2>
+  <p>Подключи Apple Account, выбери нужные приложения и верни их на iPhone прямо сейчас.</p>
+  <a href="/iphone" class="btn btn-primary" style="font-size: 1rem; padding: 0.8rem 2.5rem;">Восстановить приложения</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo"><span>R</span>eturny</div>
+        <p>Возвращаем приложения на iPhone.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Навигация</h4>
+        <ul>
+          <li><a href="#how">Как это работает</a></li>
+          <li><a href="#apps">Каталог</a></li>
+          <li><a href="#pricing">Стоимость</a></li>
+          <li><a href="#security">Безопасность</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Документы</h4>
+        <ul>
+          <li><a href="#">Политика конфиденциальности</a></li>
+          <li><a href="#">Пользовательское соглашение</a></li>
+          <li><a href="#">Условия оплаты</a></li>
+          <li><a href="#">Условия возврата</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-disclaimer">Returny — независимый сервис. Не является продуктом Apple и не связан с Apple&nbsp;Inc.</div>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.faq-q').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const item = btn.parentElement;
+    const answer = item.querySelector('.faq-a');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(openItem => {
+      openItem.classList.remove('open');
+      openItem.querySelector('.faq-a').style.maxHeight = '0';
+    });
+    if (!isOpen) {
+      item.classList.add('open');
+      answer.style.maxHeight = answer.scrollHeight + 'px';
+    }
+  });
+});
+
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (id === '#') {
+      e.preventDefault();
+      return;
+    }
+    const target = document.querySelector(id);
+    if (target) {
+      e.preventDefault();
+      const navHeight = document.querySelector('nav').offsetHeight;
+      const y = target.getBoundingClientRect().top + window.scrollY - navHeight - 16;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  });
+});
+
+document.querySelectorAll('.app-card, .price-card .btn').forEach(el => {
+  el.style.cursor = 'pointer';
+});
+
+(function() {
+  var items = [];
+  var orb = document.getElementById('glowOrb');
+  var orbOn = false;
+
+  document.querySelectorAll('.reveal').forEach(function(el) {
+    var line = document.createElement('div');
+    line.className = 'shimmer-line';
+    el.prepend(line);
+    el.classList.remove('reveal');
+    el.classList.add('reveal-ready');
+    items.push({ el: el, line: line, done: false, delay: 0 });
+  });
+
+  document.querySelectorAll('.app-grid, .steps-list, .security-grid, .pricing-grid').forEach(function(grid) {
+    Array.from(grid.children).forEach(function(child, i) {
+      child.classList.add('reveal-ready');
+      items.push({ el: child, line: null, done: false, delay: i });
+    });
+  });
+
+  function checkScroll() {
+    var wh = window.innerHeight;
+    var scrollY = window.scrollY || window.pageYOffset;
+    var allDone = true;
+
+    items.forEach(function(item) {
+      if (item.done) return;
+      allDone = false;
+      var rect = item.el.getBoundingClientRect();
+      if (rect.top < wh * 0.88) {
+        var d = item.delay * 120;
+        setTimeout(function() {
+          item.el.classList.add('reveal-go');
+          if (item.delay > 0) item.el.classList.add('reveal-delay-' + Math.min(item.delay, 4));
+          if (item.line) {
+            setTimeout(function() { item.line.classList.add('go'); }, 200);
+          }
+          item.el.querySelectorAll('.app-card, .security-card, .price-card').forEach(function(card, ci) {
+            setTimeout(function() { card.classList.add('card-glint'); }, 500 + ci * 150);
+          });
+        }, d);
+        item.done = true;
+      }
+    });
+
+    if (orb) {
+      var docH = document.documentElement.scrollHeight - wh;
+      var pct = docH > 0 ? scrollY / docH : 0;
+      orb.style.top = (scrollY + wh * 0.4) + 'px';
+      orb.style.left = (window.innerWidth * (0.3 + Math.sin(pct * Math.PI * 2) * 0.2)) + 'px';
+      if (!orbOn && scrollY > 30) { orb.classList.add('active'); orbOn = true; }
+      if (orbOn && scrollY < 10) { orb.classList.remove('active'); orbOn = false; }
+    }
+
+    if (allDone && orbOn) {
+      window.removeEventListener('scroll', onScroll);
+    }
+  }
+
+  var rafId = 0;
+  function onScroll() {
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(checkScroll);
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  setTimeout(checkScroll, 100);
+})();
+
+document.querySelectorAll('.app-card').forEach(card => {
+  card.addEventListener('click', () => {
+    window.location.href = '/iphone';
+  });
+});
+</script>
+
+</body>
+</html>

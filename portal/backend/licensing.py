@@ -56,6 +56,7 @@ class LicenseStore:
 
     def _init_db(self):
         with self.db() as db:
+            db.execute("PRAGMA journal_mode=WAL")
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS accounts (
                     id TEXT PRIMARY KEY,
