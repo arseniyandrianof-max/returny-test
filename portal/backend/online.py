@@ -26,6 +26,7 @@ STORE_BINARY = os.environ.get("RETURNY_STORE_BIN", "returny-store")
 SESSION_TTL = int(os.environ.get("RETURNY_ONLINE_TTL", "600"))
 MAX_SESSIONS = int(os.environ.get("RETURNY_ONLINE_MAX", "50"))
 DOWNLOAD_TIMEOUT = int(os.environ.get("RETURNY_DOWNLOAD_TIMEOUT", "300"))
+IPA_CACHE_TTL = int(os.environ.get("RETURNY_IPA_CACHE_TTL", "1800"))
 
 ERROR_MESSAGES = {
     "input": "Некорректный запрос.",
@@ -55,6 +56,8 @@ ERROR_MESSAGES = {
     "runtime_blocked": "Компоненты заблокированы. Обратитесь в поддержку.",
     "runtime_load": "Не удалось загрузить компоненты.",
     "probe": "Не удалось проверить доступность.",
+    "listing_unknown": "Не удалось проверить наличие в App Store.",
+    "listed": "Выпуск доступен в App Store. Восстановление не требуется.",
 }
 
 MANIFEST_TEMPLATE = """\
@@ -139,8 +142,10 @@ class OnlineSession:
         reader.start()
         if not done.wait(timeout=timeout):
             raise Problem(504, "Операция не завершилась вовремя.")
-        print(f'RETURNY RAW: {result[0]}', file=sys.stderr, flush=True)
-        return result[0]
+        resp = result[0]
+        if resp.get("error"):
+            logger.debug("store response error: %s", resp["error"])
+        return resp
 
     def touch(self):
         self.last_active = time.time()
@@ -219,6 +224,9 @@ class OnlineManager:
         self.store_binary = store_binary
         self.sessions = {}
         self.lock = threading.Lock()
+        self._active_downloads = set()
+        self._ipa_cache = {}
+        self._ipa_cache_dir = Path(tempfile.mkdtemp(prefix="returny-ipa-cache-"))
         self._start_cleanup()
 
     def _start_cleanup(self):
@@ -240,6 +248,14 @@ class OnlineManager:
             for sid in expired:
                 s = self.sessions.pop(sid)
                 s.close()
+            for key in list(self._ipa_cache):
+                entry = self._ipa_cache[key]
+                if now - entry["time"] > IPA_CACHE_TTL or not entry["path"].exists():
+                    try:
+                        entry["path"].unlink(missing_ok=True)
+                    except OSError:
+                        pass
+                    del self._ipa_cache[key]
         if expired:
             logger.info("Cleaned up %d expired online sessions", len(expired))
 
@@ -260,7 +276,6 @@ class OnlineManager:
         raise Problem(404, "Ссылка на загрузку истекла.")
 
     def _check_error(self, resp):
-        print(f'RETURNY CHECK: {resp}', file=sys.stderr, flush=True)
         err = resp.get("error")
         if err:
             msg = ERROR_MESSAGES.get(err, f"Ошибка: {err}")
@@ -274,12 +289,11 @@ class OnlineManager:
         with self.lock:
             if len(self.sessions) >= MAX_SESSIONS:
                 raise Problem(503, "Сервер занят. Попробуйте позже.")
-        session = OnlineSession(self.store_binary)
-        prep = session.prepare()
-        if prep.get("error"):
-            session.close()
-            self._check_error(prep)
-        with self.lock:
+            session = OnlineSession(self.store_binary)
+            prep = session.prepare()
+            if prep.get("error"):
+                session.close()
+                self._check_error(prep)
             self.sessions[session.id] = session
         return {"token": session.token}
 
@@ -319,9 +333,44 @@ class OnlineManager:
         with session.lock:
             if not session.account:
                 raise Problem(401, "Сначала войдите в аккаунт.")
-            resp = session.download(app_id, title)
-            self._check_error(resp)
-            return {"download_token": session.download_token}
+            if (session.ipa_path and session.ipa_path.exists()
+                    and session.ipa_info and session.ipa_info.get("id") == app_id):
+                return {"download_token": session.download_token}
+            cache_key = (session.account, app_id)
+            cached = self._ipa_cache.get(cache_key)
+            if cached and cached["path"].exists() and time.time() - cached["time"] < IPA_CACHE_TTL:
+                session.ipa_path = cached["path"]
+                session.download_token = secrets.token_urlsafe(32)
+                session.ipa_info = dict(cached["info"])
+                logger.info("IPA cache hit for app %s", app_id)
+                return {"download_token": session.download_token}
+            with self.lock:
+                if cache_key in self._active_downloads:
+                    raise Problem(409, "Загрузка этого приложения уже идёт. Подождите.")
+                self._active_downloads.add(cache_key)
+            try:
+                resp = session.download(app_id, title)
+                self._check_error(resp)
+                if session.ipa_path and session.ipa_path.exists() and session.ipa_info:
+                    cache_name = f"{app_id}_{secrets.token_hex(8)}.ipa"
+                    cache_path = self._ipa_cache_dir / cache_name
+                    try:
+                        os.link(str(session.ipa_path), str(cache_path))
+                    except OSError:
+                        try:
+                            shutil.copy2(str(session.ipa_path), str(cache_path))
+                        except OSError:
+                            cache_path = None
+                    if cache_path and cache_path.exists():
+                        self._ipa_cache[cache_key] = {
+                            "path": cache_path,
+                            "info": dict(session.ipa_info),
+                            "time": time.time(),
+                        }
+                return {"download_token": session.download_token}
+            finally:
+                with self.lock:
+                    self._active_downloads.discard(cache_key)
 
     def manifest(self, download_token):
         session = self._get_session_by_download(download_token)
@@ -330,7 +379,6 @@ class OnlineManager:
         info = session.ipa_info or {}
         ipa_url = f"{self.origin}/api/online/ipa/{download_token}"
         bundle_id = info.get("bundle_id") or f"com.returny.restored.{info.get('id', 'app')}"
-        print(f"MANIFEST: bundle_id={bundle_id} version={info.get('version','?')} title={info.get('display_name') or info.get('title','?')} ipa_url={ipa_url} ipa_size={session.ipa_path.stat().st_size if session.ipa_path.exists() else 'MISSING'}", flush=True)
         return MANIFEST_TEMPLATE.format(
             ipa_url=ipa_url,
             bundle_id=bundle_id,
@@ -342,7 +390,6 @@ class OnlineManager:
         session = self._get_session_by_download(download_token)
         if not session.ipa_path or not session.ipa_path.exists():
             raise Problem(404, "Файл не найден.")
-        print(f"IPA SERVE: path={session.ipa_path} size={session.ipa_path.stat().st_size}", flush=True)
         return session.ipa_path
 
     def close_session(self, token):
